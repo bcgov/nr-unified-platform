@@ -58,6 +58,7 @@ function Playground() {
   const [path, setPath] = useState(initial.path);
   const [roles, setRoles] = useState<string[]>(initial.roles);
   const [loggedIn, setLoggedIn] = useState(true);
+  const [showNotImplemented, setShowNotImplemented] = useState(false);
   // Ids of apps and links to hide, as an app would read them from an env var.
   const [hidden, setHidden] = useState('');
 
@@ -68,8 +69,9 @@ function Playground() {
     roleConfig: { catsManager: 'cats-cssa-manager' },
     hidden,
     additionalApps: [
-      { id: 'billing', label: 'Billing', href: '#billing' },
-      { id: 'my-work', label: 'My Work', href: '#my-work' },
+      // Not built yet: hidden unless "Show not implemented" is on.
+      { id: 'billing', label: 'Billing', href: '#billing', notImplemented: true },
+      { id: 'my-work', label: 'My Work', href: '#my-work', notImplemented: true },
     ],
   });
 
@@ -101,6 +103,7 @@ function Playground() {
       userRoles={nav.userRoles}
       activePath={path}
       renderLink={renderLink}
+      showNotImplemented={showNotImplemented}
       logoSrc="/bc-logo.png"
       utilities={UTILITIES.map(([icon, label]) => (
         <button key={icon} type="button" className="util" aria-label={label} title={label}>
@@ -140,6 +143,17 @@ function Playground() {
         <fieldset>
           <legend>Path</legend>
           <input value={path} onChange={(e) => setPath(e.target.value)} />
+        </fieldset>
+        <fieldset>
+          <legend>Not implemented</legend>
+          <label>
+            <input
+              type="checkbox"
+              checked={showNotImplemented}
+              onChange={(e) => setShowNotImplemented(e.target.checked)}
+            />{' '}
+            Show
+          </label>
         </fieldset>
         <fieldset>
           <legend>Hidden (ids)</legend>

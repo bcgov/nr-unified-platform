@@ -1,8 +1,29 @@
 import type { AppId, AppLink, NavItem } from '../types';
 
-/** Drops apps marked `hidden`, except the current app, which is always shown. */
-export function visibleApps(apps: AppLink[], currentApp: AppId): AppLink[] {
-  return apps.filter((app) => !app.hidden || app.id === currentApp);
+/**
+ * Drops apps marked `hidden`, and those marked `notImplemented` unless `showNotImplemented`
+ * is on. The current app is always shown.
+ */
+export function visibleApps(
+  apps: AppLink[],
+  currentApp: AppId,
+  showNotImplemented = false,
+): AppLink[] {
+  return apps.filter(
+    (app) => app.id === currentApp || (!app.hidden && (showNotImplemented || !app.notImplemented)),
+  );
+}
+
+/**
+ * Drops items marked `notImplemented` (and their children) unless `showNotImplemented` is on.
+ */
+export function withoutNotImplemented(items: NavItem[], showNotImplemented = false): NavItem[] {
+  if (showNotImplemented) return items;
+  return items
+    .filter((item) => !item.notImplemented)
+    .map((item) =>
+      item.children ? { ...item, children: withoutNotImplemented(item.children) } : item,
+    );
 }
 
 /**

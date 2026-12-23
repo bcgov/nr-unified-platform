@@ -9,8 +9,10 @@ export interface AppLink {
   label: string;
   /** Absolute URL or root-relative path of the app's entry page. */
   href: string;
-  /** Not shown, for example while the app is not built yet. The current app is always shown. */
+  /** Never shown. The current app is always shown. */
   hidden?: boolean;
+  /** Not built yet: hidden unless the header's `showNotImplemented` is on. */
+  notImplemented?: boolean;
 }
 
 /** A program area in the left rail (for example SRS). Always a full page load. */
@@ -44,8 +46,10 @@ export interface NavItem {
   activeFor?: string[];
   /** Optional count or marker, such as the number of items in the cart. */
   badge?: ReactNode;
-  /** Not shown, for example while the page is not built yet. */
+  /** Never shown. */
   hidden?: boolean;
+  /** Not built yet: hidden unless the header's `showNotImplemented` is on. */
+  notImplemented?: boolean;
 }
 
 /** Props passed to `renderLink`. Spread them onto your router's link component. */

@@ -3,7 +3,7 @@ import type { AppId, AppLink, NavItem, ProgramLink, RenderLink } from '../types'
 import { AppNav } from './AppNav';
 import { MobileMenu } from './MobileMenu';
 import { defaultRenderLink } from './NavLink';
-import { filterByRoles, findActive, visibleApps } from './navUtils';
+import { filterByRoles, findActive, visibleApps, withoutNotImplemented } from './navUtils';
 
 export interface PlatformHeaderProps {
   /** The app this header is rendered in. */
@@ -35,6 +35,11 @@ export interface PlatformHeaderProps {
    * Below 768px it moves to the end of the menu, where `UserMenu` shows its items inline.
    */
   account?: ReactNode;
+  /**
+   * Also show apps and links marked `notImplemented`, for example in a preview environment.
+   * Off by default, so items that are not built yet stay hidden.
+   */
+  showNotImplemented?: boolean;
   /** Platform title. */
   title?: string;
   /** Logo image URL. The apps already ship the BC logo; pass its URL here. */
@@ -65,6 +70,7 @@ export function PlatformHeader({
   renderLink = defaultRenderLink,
   utilities,
   account,
+  showNotImplemented = false,
   title = 'Environmental Protection Platform',
   logoSrc,
   logoAlt = 'Government of British Columbia',
@@ -76,8 +82,14 @@ export function PlatformHeader({
   const menuButton = useRef<HTMLButtonElement>(null);
   const path = activePath ?? defaultPath();
 
-  const shownApps = useMemo(() => visibleApps(apps, currentApp), [apps, currentApp]);
-  const visibleSections = useMemo(() => filterByRoles(sections, userRoles), [sections, userRoles]);
+  const shownApps = useMemo(
+    () => visibleApps(apps, currentApp, showNotImplemented),
+    [apps, currentApp, showNotImplemented],
+  );
+  const visibleSections = useMemo(
+    () => filterByRoles(withoutNotImplemented(sections, showNotImplemented), userRoles),
+    [sections, userRoles, showNotImplemented],
+  );
   const active = useMemo(() => findActive(visibleSections, path), [visibleSections, path]);
   const current = apps.find((app) => app.id === currentApp);
   const appLabel = current ? current.label : String(currentApp).toUpperCase();

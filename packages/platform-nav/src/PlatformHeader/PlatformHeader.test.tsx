@@ -90,6 +90,31 @@ describe('PlatformHeader', () => {
       expect(screen.queryByRole('navigation', { name: 'Site Registry sections' })).toBeNull();
     });
 
+    it('hides not-implemented apps and links by default', () => {
+      renderHeader({
+        apps: [bothApps[0], bothApps[1], { ...bothApps[2], notImplemented: true }],
+        sections: [{ ...siteSections[0], notImplemented: true }],
+      });
+      expect(within(appsNav()).queryByRole('link', { name: 'Billing' })).toBeNull();
+      expect(screen.queryByRole('link', { name: 'SR Approvals' })).toBeNull();
+    });
+
+    it('shows not-implemented items with showNotImplemented, and always the current app', () => {
+      const apps = [
+        { ...bothApps[0], notImplemented: true },
+        bothApps[1],
+        { ...bothApps[2], notImplemented: true },
+      ];
+      const sections = [{ ...siteSections[0], notImplemented: true }];
+      const { unmount } = renderHeader({ apps, sections });
+      expect(within(appsNav()).getByRole('link', { name: 'Site Registry' })).toBeInTheDocument();
+      unmount();
+
+      renderHeader({ apps, sections, showNotImplemented: true });
+      expect(within(appsNav()).getByRole('link', { name: 'Billing' })).toBeInTheDocument();
+      expect(within(sectionsNav()).getByRole('link', { name: 'SR Approvals' })).toBeInTheDocument();
+    });
+
     it('hides links the user lacks the role for', () => {
       renderHeader({ userRoles: ['internal'] });
       expect(screen.queryByRole('link', { name: 'SR Approvals' })).toBeNull();

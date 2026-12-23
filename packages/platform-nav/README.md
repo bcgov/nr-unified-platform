@@ -134,10 +134,12 @@ SITE picks one primary role in this order: client > registrar > internal > publi
 | `renderLink` | renders in-app links (router `Link`); app and program links are always plain `<a>` |
 | `utilities` | the design's icon buttons (search, reports, settings, help, app menu); below 768 px they move into the menu |
 | `account` | right of the utilities, usually `<UserMenu>`; below 768 px it moves to the end of the menu |
+| `showNotImplemented` | also show apps and links marked `notImplemented`; default `false` |
 | `title`, `logoSrc`, `logoAlt`, `homeHref`, `className` | branding |
 
-`NavItem`: `{ id, label, href, icon?, children?, requiredRoles?, activeFor?, badge?, hidden? }`. `AppLink`: `{ id, label, href, hidden? }`.
-- `hidden: true` leaves an app or link out, for example while it is not built yet. The current app is always shown.
+`NavItem`: `{ id, label, href, icon?, children?, requiredRoles?, activeFor?, badge?, hidden?, notImplemented? }`. `AppLink`: `{ id, label, href, hidden?, notImplemented? }`.
+- `notImplemented: true` marks an app or link that is not built yet. It is hidden by default; set the header's `showNotImplemented` (for example from an env flag in a preview environment) to show it.
+- `hidden: true` always leaves an app or link out. The current app is always shown.
 - `activeFor` lists extra path prefixes that count as this link's pages (for example `/person` and `/staff` for Manage). `children` are only used to filter by role and to find the current page; they are not shown.
 - `icon` is shown only in the small-screen menu. `badge` is shown after the label and read as part of the link name.
 
