@@ -62,7 +62,7 @@ function Playground() {
   const [path, setPath] = useState(initial.path);
   const [roles, setRoles] = useState<string[]>(initial.roles);
   const [loggedIn, setLoggedIn] = useState(true);
-  const [showNotImplemented, setShowNotImplemented] = useState(false);
+  const [showNotImplemented, setShowNotImplemented] = useState(true);
   // Ids of apps and links to hide, as an app would read them from an env var.
   const [hidden, setHidden] = useState('');
 
@@ -70,6 +70,8 @@ function Playground() {
     currentApp: app,
     tokenRoles: roles,
     urls: { cats: '?app=cats&path=/', site: '?app=site&path=/search' },
+    // Where each app's router paths start, for links to another app's pages.
+    appBaseUrls: { cats: '?app=cats&path=', site: '?app=site&path=' },
     roleConfig: { catsManager: 'cats-cssa-manager' },
     hidden,
   });

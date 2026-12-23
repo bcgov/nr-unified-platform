@@ -3,14 +3,24 @@ import type { AppId, AppLink, NavItem, ProgramLink, RenderLink } from '../types'
 import { AppNav } from './AppNav';
 import { MobileMenu } from './MobileMenu';
 import { defaultRenderLink } from './NavLink';
-import { filterByRoles, findActive, visibleApps, withoutNotImplemented } from './navUtils';
+import {
+  findActive,
+  isOwnLink,
+  visibleApps,
+  visibleSections as filterSections,
+  withoutNotImplemented,
+} from './navUtils';
 
 export interface PlatformHeaderProps {
   /** The app this header is rendered in. */
   currentApp: AppId;
   /** SRS apps the user can use, shown in the second row (Site Registry | Applications | …). */
   apps: AppLink[];
-  /** The current app's links, shown after its tab in the second row. Filtered by `requiredRoles`. */
+  /**
+   * App links, shown after the apps in the second row and in the menu, whichever app is current
+   * (`resolvePlatformNav().sections` gives every app's links). The current app's links go through
+   * `renderLink` and are filtered by `requiredRoles`; links with another `app` are plain links.
+   */
   sections: NavItem[];
   /** The user's roles, as used in `requiredRoles` (for example `['internal', 'sr']`). */
   userRoles: string[];
@@ -36,8 +46,8 @@ export interface PlatformHeaderProps {
    */
   account?: ReactNode;
   /**
-   * Also show apps and links marked `notImplemented`, for example in a preview environment.
-   * Off by default, so items that are not built yet stay hidden.
+   * Show apps and links marked `notImplemented` (not built yet). On by default, as in the
+   * design; turn it off, for example from an env flag, to hide them in production.
    */
   showNotImplemented?: boolean;
   /** Platform title. */
@@ -56,7 +66,7 @@ function defaultPath(): string | undefined {
 
 /**
  * Platform header: a top bar (logo, title, utilities) and a second row with the SRS apps and
- * the current app's links (Site Registry · SR Approvals | Applications | …). Below 768px the
+ * then the apps' links (Site Registry | Applications | … ‖ SR Approvals | Manage). Below 768px the
  * second row and the programs move into a menu.
  */
 export function PlatformHeader({
@@ -70,7 +80,7 @@ export function PlatformHeader({
   renderLink = defaultRenderLink,
   utilities,
   account,
-  showNotImplemented = false,
+  showNotImplemented = true,
   title = 'Environmental Protection Platform',
   logoSrc,
   logoAlt = 'Government of British Columbia',
@@ -87,10 +97,19 @@ export function PlatformHeader({
     [apps, currentApp, showNotImplemented],
   );
   const visibleSections = useMemo(
-    () => filterByRoles(withoutNotImplemented(sections, showNotImplemented), userRoles),
-    [sections, userRoles, showNotImplemented],
+    () =>
+      filterSections(withoutNotImplemented(sections, showNotImplemented), currentApp, userRoles),
+    [sections, currentApp, userRoles, showNotImplemented],
   );
-  const active = useMemo(() => findActive(visibleSections, path), [visibleSections, path]);
+  // Only the current app's links can be the current page.
+  const active = useMemo(
+    () =>
+      findActive(
+        visibleSections.filter((item) => isOwnLink(item, currentApp)),
+        path,
+      ),
+    [visibleSections, currentApp, path],
+  );
   const current = apps.find((app) => app.id === currentApp);
   const appLabel = current ? current.label : String(currentApp).toUpperCase();
 

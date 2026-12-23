@@ -21,9 +21,15 @@ export interface ResolvePlatformNavInput {
   identityProvider?: string;
   /**
    * Entry URLs from each app's runtime config. Never hard-coded. Billing and My Work are
-   * placeholders: without a URL they are marked `notImplemented` (hidden by default).
+   * placeholders: without a URL they are marked `notImplemented` (link `#`).
    */
   urls: { cats: string; site: string; billing?: string; myWork?: string };
+  /**
+   * Where each app's router paths start, used to link to another app's sections (for example
+   * `https://epp.gov.bc.ca/site` + `/review`). Defaults to the app's `urls` entry, which is
+   * right when the entry URL is the app's root.
+   */
+  appBaseUrls?: Partial<Record<PlatformAppId, string>>;
   /** The app's role-name env values. Blank values fall back to the defaults. */
   roleConfig?: Partial<PlatformRoleConfig>;
   /**
@@ -45,7 +51,11 @@ export interface ResolvedPlatformNav {
   currentApp: PlatformAppId;
   /** Apps for the subheader: the staff apps the user can use (always including the current one), then `additionalApps`. */
   apps: AppLink[];
-  /** The current app's links for the second header row, already filtered by `userRoles`. */
+  /**
+   * The links of every app the user can use, in app order (Site Registry, then Applications),
+   * already filtered by each app's roles. Each has `app` set; links of another app carry
+   * that app's full URL.
+   */
   sections: NavItem[];
   /** App-local roles for the current app, for `PlatformHeader.userRoles`. */
   userRoles: string[];
@@ -62,7 +72,11 @@ export interface ResolvedPlatformNav {
   access: { cats: boolean; site: boolean };
 }
 
-/** Subheader labels from the platform design. */
+/** Joins an app's base URL and a router path: `https://x/site/` + `/review` → `https://x/site/review`. */
+function joinUrl(base: string, path: string): string {
+  return base.replace(/\/+$/, '') + (path.startsWith('/') ? path : `/${path}`);
+}
+
 /** Splits `"a, b"` or `['a', 'b']` into trimmed, non-empty ids. */
 function parseIdList(value: readonly string[] | string | undefined): string[] {
   const parts = typeof value === 'string' ? value.split(',') : (value ?? []);
@@ -121,7 +135,7 @@ export function resolvePlatformNav(input: ResolvePlatformNavInput): ResolvedPlat
     const replacement = additional.find((app) => app.id === id);
     if (replacement) return replacement;
     const url = input.urls[urlKey]?.trim();
-    // Without a URL the app is not built yet: hidden unless the header's showNotImplemented is on.
+    // Without a URL the app is not built yet; the header can hide it (showNotImplemented).
     return url
       ? { id, label: labels[id], href: url }
       : { id, label: labels[id], href: '#', notImplemented: true };
@@ -137,9 +151,32 @@ export function resolvePlatformNav(input: ResolvePlatformNavInput): ResolvedPlat
   ].filter((app) => app.id === input.currentApp || !hidden.has(app.id));
   const shown = (items: readonly NavItem[]) => items.filter((item) => !hidden.has(item.id));
 
+  const userRolesFor = {
+    cats: catsRoles,
+    site: siteRoles.length > 0 ? siteRoles : [SiteRole.PUBLIC],
+  };
+  // SITE shows its client UI when the client role is present (client > sr > internal).
+  const siteStaffNav = access.site && sitePrimary !== SiteRole.CLIENT;
+  // Proof of concept: SITE links for SITE staff only; clients and the public keep today's
+  // SITE header (ADR 0004).
+  const sectionsOf: Record<PlatformAppId, readonly NavItem[]> = {
+    cats: access.cats ? CATS_SECTIONS : [],
+    site: siteStaffNav ? SITE_SECTIONS : [],
+  };
+  // Every app's links, shown whichever app is current (ADR 0004).
+  const sections: NavItem[] = APP_ORDER.flatMap((id) =>
+    filterByRoles(shown(sectionsOf[id]), userRolesFor[id]).map((item) => ({
+      ...item,
+      app: id,
+      href:
+        id === input.currentApp
+          ? item.href
+          : joinUrl(input.appBaseUrls?.[id] ?? input.urls[id], item.href),
+    })),
+  );
+
   if (input.currentApp === 'cats') {
     const primaryRole = access.cats ? CatsRole.INTERNAL : CatsRole.NOT_LOGGED_IN;
-    const sections = access.cats ? filterByRoles(shown(CATS_SECTIONS), catsRoles) : [];
     return {
       currentApp: 'cats',
       apps,
@@ -152,16 +189,11 @@ export function resolvePlatformNav(input: ResolvePlatformNavInput): ResolvedPlat
     };
   }
 
-  const userRoles = siteRoles.length > 0 ? siteRoles : [SiteRole.PUBLIC];
-  // SITE shows its client UI when the client role is present (client > sr > internal).
-  const siteStaffNav = access.site && sitePrimary !== SiteRole.CLIENT;
   return {
     currentApp: 'site',
     apps,
-    // Proof of concept: platform navigation for SITE staff only; clients and the public keep
-    // today's SITE header (ADR 0004).
-    sections: siteStaffNav ? filterByRoles(shown(SITE_SECTIONS), userRoles) : [],
-    userRoles,
+    sections,
+    userRoles: userRolesFor.site,
     primaryRole: sitePrimary,
     // SITE also serves external clients and the public, so everyone may use it.
     hasAccess: true,

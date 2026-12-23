@@ -1,23 +1,44 @@
 import type { AppId, AppLink, NavItem } from '../types';
 
 /**
- * Drops apps marked `hidden`, and those marked `notImplemented` unless `showNotImplemented`
- * is on. The current app is always shown.
+ * Drops apps marked `hidden`, and those marked `notImplemented` when `showNotImplemented` is
+ * off. The current app is always shown.
  */
 export function visibleApps(
   apps: AppLink[],
   currentApp: AppId,
-  showNotImplemented = false,
+  showNotImplemented = true,
 ): AppLink[] {
   return apps.filter(
     (app) => app.id === currentApp || (!app.hidden && (showNotImplemented || !app.notImplemented)),
   );
 }
 
+/** Whether a link belongs to the current app (no `app`, or the current one). */
+export function isOwnLink(item: NavItem, currentApp: AppId): boolean {
+  return item.app === undefined || item.app === currentApp;
+}
+
 /**
- * Drops items marked `notImplemented` (and their children) unless `showNotImplemented` is on.
+ * Keeps the links to show: the current app's filtered by `userRoles` (see `filterByRoles`), and
+ * other apps' links as given (already filtered by their own app's roles), minus `hidden` ones.
+ * The order is kept.
  */
-export function withoutNotImplemented(items: NavItem[], showNotImplemented = false): NavItem[] {
+export function visibleSections(
+  items: NavItem[],
+  currentApp: AppId,
+  userRoles: readonly string[],
+): NavItem[] {
+  return items.flatMap((item) => {
+    if (item.hidden) return [];
+    return isOwnLink(item, currentApp) ? filterByRoles([item], userRoles) : [item];
+  });
+}
+
+/**
+ * Drops items marked `notImplemented` (and their children) when `showNotImplemented` is off.
+ */
+export function withoutNotImplemented(items: NavItem[], showNotImplemented = true): NavItem[] {
   if (showNotImplemented) return items;
   return items
     .filter((item) => !item.notImplemented)

@@ -297,7 +297,7 @@ a:focus-visible > .srs-pnav__tooltip {
   height: 20px;
 }
 
-/* ---- Second row (40px): SRS apps, then the current app's links -------------- */
+/* ---- Second row (40px): SRS apps, then every app's links --------------------- */
 
 .srs-pnav__subheader {
   height: var(--srs-pnav-subheader-height);
@@ -313,7 +313,7 @@ a:focus-visible > .srs-pnav__tooltip {
   height: 100%;
 }
 
-/* The current app's links follow the apps, after a divider. */
+/* Every app's links follow the apps, after a divider. */
 .srs-pnav__sections {
   position: relative;
   display: flex;
@@ -378,7 +378,7 @@ a:focus-visible > .srs-pnav__tooltip {
   text-decoration: underline;
 }
 
-/* The current app's own links, inline after its tab (Site Registry · SR Approvals). */
+/* The apps' links, inline after the apps (SR Approvals | Manage). */
 .srs-pnav__app-sections {
   display: flex;
   align-items: center;
@@ -604,7 +604,7 @@ a:focus-visible > .srs-pnav__tooltip {
   padding: var(--layout-padding-small, 0.5rem) var(--layout-padding-medium, 1rem);
 }
 
-/* The current app's links, after the apps. */
+/* The apps' links, after the apps. */
 .srs-pnav__mobile-sections {
   border-top: var(--layout-border-width-small, 1px) solid var(--srs-pnav-border);
 }

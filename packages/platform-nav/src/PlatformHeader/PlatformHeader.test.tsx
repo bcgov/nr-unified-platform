@@ -35,7 +35,14 @@ function renderHeader(props: Partial<PlatformHeaderProps> = {}) {
 }
 
 const appsNav = () => screen.getByRole('navigation', { name: 'Applications' });
-const sectionsNav = (name = 'Site Registry sections') => screen.getByRole('navigation', { name });
+const sectionsNav = (name = 'Sections') => screen.getByRole('navigation', { name });
+
+/** CATS Manage as resolvePlatformNav returns it in SITE: another app's link, with its full URL. */
+const catsManage: NavItem = {
+  ...CATS_SECTIONS[0],
+  app: 'cats',
+  href: 'https://epp.example/cats/people',
+};
 
 describe('PlatformHeader', () => {
   it('shows the platform title and logo, linked to home', () => {
@@ -71,11 +78,38 @@ describe('PlatformHeader', () => {
       expect(order).toEqual(['Site Registry', 'Applications', 'Billing', 'SR Approvals']);
     });
 
-    it('names the links after the current app', () => {
-      renderHeader({ currentApp: 'cats', sections: [...CATS_SECTIONS], userRoles: ['internal'] });
-      expect(
-        within(sectionsNav('Applications sections')).getByRole('link', { name: 'Manage' }),
-      ).toBeInTheDocument();
+    it("shows other apps' links too, as plain links that are never current", () => {
+      const renderLink = vi.fn<RenderLink>((_item, props) => <a {...props} data-router="" />);
+      const { container } = renderHeader({
+        sections: [...siteSections, catsManage],
+        // Manage also counts for /person, but only the current app's links can be current.
+        activePath: '/person/42',
+        renderLink,
+      });
+      const order = Array.from(container.querySelectorAll('.srs-pnav__subheader a')).map(
+        (link) => link.textContent,
+      );
+      expect(order).toEqual(['Site Registry', 'Applications', 'Billing', 'SR Approvals', 'Manage']);
+      const manage = within(sectionsNav()).getByRole('link', { name: 'Manage' });
+      expect(manage).toHaveAttribute('href', 'https://epp.example/cats/people');
+      expect(manage).not.toHaveAttribute('aria-current');
+      expect(manage).not.toHaveAttribute('data-router');
+      expect(renderLink.mock.calls.map(([item]) => item.id)).toEqual(['sr-approvals']);
+    });
+
+    it("does not filter other apps' links by this app's roles", () => {
+      renderHeader({
+        currentApp: 'cats',
+        sections: [
+          { ...siteSections[0], app: 'site', href: 'https://epp.example/site/review' },
+          { ...CATS_SECTIONS[0], app: 'cats' },
+        ],
+        userRoles: ['internal'],
+        activePath: '/people',
+      });
+      const links = within(sectionsNav()).getAllByRole('link');
+      expect(links.map((link) => link.textContent)).toEqual(['SR Approvals', 'Manage']);
+      expect(links[1]).toHaveAttribute('aria-current', 'page');
     });
 
     it('leaves out hidden apps and links, but never the current app', () => {
@@ -87,38 +121,40 @@ describe('PlatformHeader', () => {
         .getAllByRole('link')
         .map((link) => link.textContent);
       expect(labels).toEqual(['Site Registry', 'Applications']);
-      expect(screen.queryByRole('navigation', { name: 'Site Registry sections' })).toBeNull();
+      expect(screen.queryByRole('navigation', { name: 'Sections' })).toBeNull();
     });
 
-    it('hides not-implemented apps and links by default', () => {
+    it('shows not-implemented apps and links by default', () => {
       renderHeader({
         apps: [bothApps[0], bothApps[1], { ...bothApps[2], notImplemented: true }],
         sections: [{ ...siteSections[0], notImplemented: true }],
       });
-      expect(within(appsNav()).queryByRole('link', { name: 'Billing' })).toBeNull();
-      expect(screen.queryByRole('link', { name: 'SR Approvals' })).toBeNull();
-    });
-
-    it('shows not-implemented items with showNotImplemented, and always the current app', () => {
-      const apps = [
-        { ...bothApps[0], notImplemented: true },
-        bothApps[1],
-        { ...bothApps[2], notImplemented: true },
-      ];
-      const sections = [{ ...siteSections[0], notImplemented: true }];
-      const { unmount } = renderHeader({ apps, sections });
-      expect(within(appsNav()).getByRole('link', { name: 'Site Registry' })).toBeInTheDocument();
-      unmount();
-
-      renderHeader({ apps, sections, showNotImplemented: true });
       expect(within(appsNav()).getByRole('link', { name: 'Billing' })).toBeInTheDocument();
       expect(within(sectionsNav()).getByRole('link', { name: 'SR Approvals' })).toBeInTheDocument();
+    });
+
+    it('hides not-implemented items with showNotImplemented off, but never the current app', () => {
+      renderHeader({
+        apps: [
+          { ...bothApps[0], notImplemented: true },
+          bothApps[1],
+          { ...bothApps[2], notImplemented: true },
+        ],
+        sections: [{ ...siteSections[0], notImplemented: true }, catsManage],
+        showNotImplemented: false,
+      });
+      const labels = within(appsNav())
+        .getAllByRole('link')
+        .map((link) => link.textContent);
+      expect(labels).toEqual(['Site Registry', 'Applications']);
+      expect(screen.queryByRole('link', { name: 'SR Approvals' })).toBeNull();
+      expect(within(sectionsNav()).getByRole('link', { name: 'Manage' })).toBeInTheDocument();
     });
 
     it('hides links the user lacks the role for', () => {
       renderHeader({ userRoles: ['internal'] });
       expect(screen.queryByRole('link', { name: 'SR Approvals' })).toBeNull();
-      expect(screen.queryByRole('navigation', { name: 'Site Registry sections' })).toBeNull();
+      expect(screen.queryByRole('navigation', { name: 'Sections' })).toBeNull();
     });
 
     it('marks the current page, including the pages a link stands for', () => {
@@ -128,7 +164,7 @@ describe('PlatformHeader', () => {
         userRoles: ['internal'],
         activePath: '/person/42',
       });
-      const manage = within(sectionsNav('Applications sections')).getByRole('link', {
+      const manage = within(sectionsNav()).getByRole('link', {
         name: 'Manage',
       });
       expect(manage).toHaveAttribute('href', '/people');
@@ -210,7 +246,7 @@ describe('PlatformHeader', () => {
       expect(button).toHaveAttribute('aria-expanded', 'true');
       const menu = screen.getByRole('navigation', { name: 'Applications (menu)' });
       expect(menu.closest('[id]')).toHaveAttribute('id', button.getAttribute('aria-controls'));
-      const menuSections = sectionsNav('Site Registry sections (menu)');
+      const menuSections = sectionsNav('Sections (menu)');
       expect(menuSections.closest('[id]')).toBe(menu.closest('[id]'));
       const approvals = within(menuSections).getByRole('link', { name: 'SR Approvals' });
       expect(approvals).toHaveAttribute('aria-current', 'page');
@@ -263,7 +299,7 @@ describe('PlatformHeader', () => {
       renderHeader({ renderLink });
       await user.click(screen.getByRole('button', { name: 'Menu' }));
       await user.click(
-        within(sectionsNav('Site Registry sections (menu)')).getByRole('link', {
+        within(sectionsNav('Sections (menu)')).getByRole('link', {
           name: 'SR Approvals',
         }),
       );

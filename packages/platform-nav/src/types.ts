@@ -11,7 +11,7 @@ export interface AppLink {
   href: string;
   /** Never shown. The current app is always shown. */
   hidden?: boolean;
-  /** Not built yet: hidden unless the header's `showNotImplemented` is on. */
+  /** Not built yet. Shown unless the header's `showNotImplemented` is off. */
   notImplemented?: boolean;
 }
 
@@ -28,16 +28,26 @@ export interface ProgramLink {
 }
 
 /**
- * A link to a section of the current app, shown in the second header row after the apps
- * (for example SR Approvals in Site Registry).
+ * A link to a section of an app, shown in the second header row after the apps (for example
+ * SR Approvals in Site Registry). Links of every app are shown, whichever app is current.
  */
 export interface NavItem {
   id: string;
   label: string;
   /** Optional icon, shown before the label in the small-screen menu. */
   icon?: ReactNode;
-  /** Path inside the current app, as the app's router understands it (for example `/search`). */
+  /**
+   * Path inside the current app, as its router understands it (for example `/review`), or the
+   * full URL of a link that belongs to another app.
+   */
   href: string;
+  /**
+   * The app the link belongs to. A link of another app than the current one is a plain
+   * `<a href>` (full page load), never marked current, and not filtered by the header's
+   * `userRoles` (filter it by that app's roles first; `resolvePlatformNav` does).
+   * Without it, the link belongs to the current app.
+   */
+  app?: AppId;
   /** Sub-pages. Only used for role filtering and active matching; not shown as links. */
   children?: NavItem[];
   /** The item is shown only if the user has at least one of these roles. */
@@ -48,7 +58,7 @@ export interface NavItem {
   badge?: ReactNode;
   /** Never shown. */
   hidden?: boolean;
-  /** Not built yet: hidden unless the header's `showNotImplemented` is on. */
+  /** Not built yet. Shown unless the header's `showNotImplemented` is off. */
   notImplemented?: boolean;
 }
 

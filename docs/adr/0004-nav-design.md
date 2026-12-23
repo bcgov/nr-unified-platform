@@ -12,10 +12,10 @@ Both apps use a left side navigation. The SRS-1828 brief ([PROJECT_SCOPE.md](../
 Unified navigation has three parts, all in `@bcgov/srs-platform-nav`. This ADR covers the proof of concept (PoC); later items are listed under open questions.
 
 1. **Top bar (54 px)**, `PlatformHeader`: BC logo, a 32 px divider and "Environmental Protection Platform" (bold H4). On the right, a utilities slot for the design's 40 px icon buttons (search, reports, settings, help, app menu), filled by each app.
-2. **Second row (40 px)**: the **SRS apps**, "Site Registry" (SITE) | "Applications" (CATS) | further apps such as "Billing" and "My Work" once they exist. The current app is underlined in link colour. **The current app's own links follow after all the apps**, in their own navigation, for example `Site Registry | Applications | Billing | My Work | SR Approvals`. Apps and links not built yet can be hidden by id from config (`hidden`). App links are plain `<a href>`; in-app links go through the app's router (`renderLink`). A user with one app still sees that app's name. The current page has `aria-current="page"` and is underlined.
+2. **Second row (40 px)**: the **SRS apps**, "Site Registry" (SITE) | "Applications" (CATS) | "Billing" | "My Work". The current app is underlined in link colour. **The links of every app the user can use follow after all the apps**, in their own navigation, and stay in the same place whichever app is current (designer decision, 2026-12-23), for example `Site Registry | Applications | Billing | My Work ‖ SR Approvals | Manage`. Each app's links are filtered by that app's roles. Items not built yet (Billing and My Work until they have URLs) are **shown by default**; an app can hide them with `showNotImplemented={false}`, or hide any item by id from config (`hidden`). App tabs and other apps' links are plain `<a href>` (full page load); the current app's links go through its router (`renderLink`). A user with one app still sees that app's name. The current page has `aria-current="page"` and is underlined.
 3. **Program rail (60 px)**, `ProgramRail` / `PlatformLayout`: one 40 px icon per program area (SRS, IPM, ORI, HAZ in the design), with the current one outlined in 2 px #053662. The list is passed in by the app, filtered by access. The rail is hidden when there is only one program.
 
-Content is centred in a 1116 px slot with 36 px gutters. Below 768 px the second row, the rail and the utilities move into a menu (programs, then apps with the current app's links under it, then the utilities).
+Content is centred in a 1116 px slot with 36 px gutters. Below 768 px the second row, the rail and the utilities move into a menu (programs, then the apps and all their links, then the utilities).
 
 Links per app (PoC):
 - **CATS staff:** Manage → `/people`. It also counts as current on `/person/*` and `/staff`. The app tab itself (Applications) leads to the CATS entry URL. Today CATS `/` renders the People search, the same page as `/people`.
@@ -42,6 +42,6 @@ Styling uses `@bcgov/design-tokens` 3.2.0 CSS variables (for example `--typograp
 | Should the CATS app tab (Applications) open the applications list (`/applications`) instead of today's `/` (People search)? Without that, the list is not linked from the navigation. | PO / CATS team | |
 | Search with the Map/List toggle as the Site Registry home: does it replace `/search` and `/map`, and which URL is the home (A4)? | PO / SITE team | |
 | Full names, URLs and icon images (SRS.png, IPM.png, ORI.png, HAZ.png) for the rail programs. Who decides who can see each? | PO / designer | |
-| Are "Billing" and "My Work" real apps? Which URLs, and who builds them? (The package has them as placeholders, hidden until a URL is configured.) | PO | |
+| Are "Billing" and "My Work" real apps? Which URLs, and who builds them? (The package has them as placeholders, shown with link `#` until a URL is configured.) | PO | |
 | What do the top-bar utilities (search, reports, settings, help, app menu) do in each app? | PO / designer | |
 | Should the 1116 px content slot also apply to page content, or only to the header? | Designer | |

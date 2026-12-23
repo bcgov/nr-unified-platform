@@ -20,7 +20,7 @@ interface MobileMenuProps {
   account?: ReactNode;
 }
 
-/** The small-screen menu: programs, the apps with the current app's links, the utilities, then the account. */
+/** The small-screen menu: programs, the apps and all their links, the utilities, then the account. */
 export function MobileMenu({
   id,
   programs,

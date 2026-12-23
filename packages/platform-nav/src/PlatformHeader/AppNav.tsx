@@ -1,10 +1,11 @@
 import type { AppId, AppLink, NavItem, RenderLink } from '../types';
-import { NavLink } from './NavLink';
+import { isOwnLink } from './navUtils';
+import { defaultRenderLink, NavLink } from './NavLink';
 
 interface AppNavProps {
   apps: AppLink[];
   currentApp: AppId;
-  /** The current app's links, shown after all the apps. */
+  /** The apps' links, shown after all the apps whichever app is current. */
   sections: NavItem[];
   active: NavItem | undefined;
   renderLink: RenderLink;
@@ -14,11 +15,11 @@ interface AppNavProps {
 }
 
 /**
- * The second header row: the SRS apps (Site Registry | Applications | …), then the current
- * app's own links, which change with the app and the user's roles:
- * "Site Registry | Applications | Billing ‖ SR Approvals".
- * App links are plain `<a href>` (full page load); the current app's links go through
- * `renderLink`. Apps and links are two landmarks, so screen readers can tell them apart.
+ * The second header row: the SRS apps (Site Registry | Applications | …), then the links of
+ * every app the user can use, in the same place whichever app is current:
+ * "Site Registry | Applications | Billing | My Work ‖ SR Approvals | Manage".
+ * App tabs and other apps' links are plain `<a href>` (full page load); the current app's links
+ * go through `renderLink`. Apps and links are two landmarks, so screen readers can tell them apart.
  */
 export function AppNav({
   apps,
@@ -32,8 +33,6 @@ export function AppNav({
   if (apps.length === 0) return null;
   const isMenu = variant === 'menu';
   const suffix = isMenu ? ' (menu)' : '';
-  const current = apps.find((app) => app.id === currentApp);
-  const sectionsLabel = `${current ? current.label : String(currentApp).toUpperCase()} sections`;
 
   return (
     <div className={isMenu ? 'srs-pnav__mobile-second-row' : 'srs-pnav__second-row'}>
@@ -65,7 +64,7 @@ export function AppNav({
       {sections.length > 0 && (
         <nav
           className={isMenu ? 'srs-pnav__mobile-sections' : 'srs-pnav__sections'}
-          aria-label={`${sectionsLabel}${suffix}`}
+          aria-label={`Sections${suffix}`}
         >
           <ul className="srs-pnav__list srs-pnav__app-sections">
             {sections.map((item) => (
@@ -74,7 +73,8 @@ export function AppNav({
                   item={item}
                   current={item === active}
                   variant={isMenu ? 'row' : 'inline'}
-                  renderLink={renderLink}
+                  // Another app's link is a full page load, never through this app's router.
+                  renderLink={isOwnLink(item, currentApp) ? renderLink : defaultRenderLink}
                   onNavigate={onNavigate}
                 />
               </li>

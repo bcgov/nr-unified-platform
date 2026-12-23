@@ -131,7 +131,7 @@ const cases: Case[] = [
     currentApp: 'site',
     tokenRoles: [SITE_SR, CATS_INTERNAL, CATS_MANAGER],
     apps: ['site', 'cats'],
-    sections: ['SR Approvals'],
+    sections: ['SR Approvals', 'Manage'],
     userRoles: ['sr'],
     primaryRole: 'sr',
     hasAccess: true,
@@ -142,7 +142,7 @@ const cases: Case[] = [
     currentApp: 'site',
     tokenRoles: [CATS_INTERNAL],
     apps: ['site', 'cats'],
-    sections: [],
+    sections: ['Manage'],
     userRoles: ['public'],
     primaryRole: 'public',
     hasAccess: true,
@@ -261,7 +261,7 @@ describe('resolvePlatformNav', () => {
       hidden: ['my-work', 'sr-approvals'],
     });
     expect(fromList.apps.map((a) => a.id)).toEqual(['site', 'cats', 'billing']);
-    expect(fromList.sections).toEqual([]);
+    expect(fromList.sections.map((s) => s.label)).toEqual(['Manage']);
 
     const fromEnv = resolvePlatformNav({
       currentApp: 'site',
@@ -271,7 +271,49 @@ describe('resolvePlatformNav', () => {
       hidden: ' billing , my-work,,',
     });
     expect(fromEnv.apps.map((a) => a.id)).toEqual(['site', 'cats']);
-    expect(fromEnv.sections.map((s) => s.label)).toEqual(['SR Approvals']);
+    expect(fromEnv.sections.map((s) => s.label)).toEqual(['SR Approvals', 'Manage']);
+  });
+
+  it("gives every app's links, the other app's with its full URL", () => {
+    const tokenRoles = [SITE_SR, CATS_INTERNAL];
+    const inCats = resolvePlatformNav({ currentApp: 'cats', tokenRoles, urls });
+    expect(inCats.sections).toEqual([
+      expect.objectContaining({
+        id: 'sr-approvals',
+        app: 'site',
+        href: 'https://epp.example/site/review',
+      }),
+      expect.objectContaining({ id: 'manage', app: 'cats', href: '/people' }),
+    ]);
+    const inSite = resolvePlatformNav({ currentApp: 'site', tokenRoles, urls });
+    expect(inSite.sections).toEqual([
+      expect.objectContaining({ id: 'sr-approvals', app: 'site', href: '/review' }),
+      expect.objectContaining({
+        id: 'manage',
+        app: 'cats',
+        href: 'https://epp.example/cats/people',
+      }),
+    ]);
+  });
+
+  it("filters each app's links by that app's roles", () => {
+    // SR Approvals needs the SITE sr role; internal SITE staff don't get it in either app.
+    const result = resolvePlatformNav({
+      currentApp: 'cats',
+      tokenRoles: [CATS_INTERNAL, SITE_INTERNAL],
+      urls,
+    });
+    expect(result.sections.map((s) => s.id)).toEqual(['manage']);
+  });
+
+  it("joins other apps' links to appBaseUrls when given", () => {
+    const result = resolvePlatformNav({
+      currentApp: 'cats',
+      tokenRoles: [SITE_SR, CATS_INTERNAL],
+      urls: { ...urls, site: 'https://epp.example/site/search' },
+      appBaseUrls: { site: 'https://epp.example/site' },
+    });
+    expect(result.sections[0].href).toBe('https://epp.example/site/review');
   });
 
   it('never leaves out the current app', () => {

@@ -11,7 +11,9 @@ export type { ProgramRailProps } from './PlatformHeader/ProgramRail';
 export {
   filterByRoles,
   findActive,
+  isOwnLink,
   visibleApps,
+  visibleSections,
   withoutNotImplemented,
 } from './PlatformHeader/navUtils';
 export { PlatformIcon } from './icons';
