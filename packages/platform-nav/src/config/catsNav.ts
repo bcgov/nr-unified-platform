@@ -1,17 +1,10 @@
 import type { NavItem } from '../types';
-import { CatsRole } from './roles';
 
-/** CATS sections for internal staff. Replaces `roleBasedSideBarList.internal` in CATS `SideNav.ts`. */
+/**
+ * CATS links in the second header row (proof of concept). The Applications tab itself is
+ * the CATS home (All Applications). Manage opens People; it stays active on the person and
+ * staff pages, which CATS links to from the People page.
+ */
 export const CATS_SECTIONS: readonly NavItem[] = Object.freeze([
-  { id: 'dashboard', label: 'Dashboard', href: '/dashboard' },
-  { id: 'applications', label: 'All Applications', href: '/applications' },
-  {
-    id: 'manage',
-    label: 'Manage',
-    href: '/people',
-    children: [
-      { id: 'people', label: 'People', href: '/people', activeFor: ['/person'] },
-      { id: 'staff', label: 'Staff', href: '/staff', requiredRoles: [CatsRole.MANAGER] },
-    ],
-  },
+  { id: 'manage', label: 'Manage', href: '/people', activeFor: ['/person', '/staff'] },
 ]);

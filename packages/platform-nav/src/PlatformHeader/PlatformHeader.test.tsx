@@ -1,43 +1,40 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { CATS_SECTIONS } from '../config/catsNav';
+import { SITE_SECTIONS } from '../config/siteNav';
 import { axeViolations } from '../test-utils/axe';
-import type { AppLink, NavItem, RenderLink } from '../types';
+import type { AppLink, NavItem, ProgramLink, RenderLink } from '../types';
 import { PlatformHeader, type PlatformHeaderProps } from './PlatformHeader';
+import { PlatformLayout } from './PlatformLayout';
 
 const bothApps: AppLink[] = [
-  { id: 'site', label: 'SITE', href: 'https://epp.example/site/' },
-  { id: 'cats', label: 'CATS', href: 'https://epp.example/cats/' },
+  { id: 'site', label: 'Site Registry', href: 'https://epp.example/site/' },
+  { id: 'cats', label: 'Applications', href: 'https://epp.example/cats/' },
+  { id: 'billing', label: 'Billing', href: 'https://epp.example/billing/' },
 ];
 
-const catsSections: NavItem[] = [
-  { id: 'dashboard', label: 'Dashboard', href: '/dashboard' },
-  { id: 'applications', label: 'All Applications', href: '/applications' },
-  {
-    id: 'manage',
-    label: 'Manage',
-    href: '/people',
-    children: [
-      { id: 'people', label: 'People', href: '/people' },
-      { id: 'staff', label: 'Staff', href: '/staff', requiredRoles: ['manager'] },
-    ],
-  },
+const programs: ProgramLink[] = [
+  { id: 'srs', label: 'Site Remediation Services', href: 'https://epp.example/srs/' },
+  { id: 'ipm', label: 'Program two', href: 'https://epp.example/ipm/' },
 ];
+
+const siteSections: NavItem[] = [...SITE_SECTIONS];
 
 function renderHeader(props: Partial<PlatformHeaderProps> = {}) {
   return render(
     <PlatformHeader
-      currentApp="cats"
+      currentApp="site"
       apps={bothApps}
-      sections={catsSections}
-      userRoles={['internal']}
-      activePath="/dashboard"
+      sections={siteSections}
+      userRoles={['sr']}
+      activePath="/search"
       logoSrc="/logo.svg"
       {...props}
     />,
   );
 }
 
-const sectionsNav = () => screen.getByRole('navigation', { name: 'CATS sections' });
+const appsNav = () => screen.getByRole('navigation', { name: 'Applications' });
 
 describe('PlatformHeader', () => {
   it('shows the platform title and logo, linked to home', () => {
@@ -46,97 +43,89 @@ describe('PlatformHeader', () => {
       name: 'Government of British Columbia Environmental Protection Platform',
     });
     expect(brand).toHaveAttribute('href', '/home');
-    expect(within(brand).getByRole('img')).toHaveAttribute('alt', 'Government of British Columbia');
   });
 
-  describe('app switcher', () => {
+  describe('second row', () => {
     it('links to every app with a real href and marks the current one', () => {
       renderHeader();
-      const switcher = screen.getByRole('navigation', { name: 'Applications' });
-      const site = within(switcher).getByRole('link', { name: 'SITE' });
-      const cats = within(switcher).getByRole('link', { name: 'CATS' });
+      const site = within(appsNav()).getByRole('link', { name: 'Site Registry' });
+      const cats = within(appsNav()).getByRole('link', { name: 'Applications' });
       expect(site).toHaveAttribute('href', 'https://epp.example/site/');
-      expect(site).not.toHaveAttribute('aria-current');
-      expect(cats).toHaveAttribute('aria-current', 'true');
+      expect(site).toHaveAttribute('aria-current', 'true');
+      expect(cats).toHaveAttribute('href', 'https://epp.example/cats/');
+      expect(cats).not.toHaveAttribute('aria-current');
     });
 
-    it('shows only the app name when the user can use one app', () => {
-      renderHeader({ apps: [bothApps[1]] });
-      expect(screen.queryByRole('navigation', { name: 'Applications' })).toBeNull();
-      expect(screen.getByTestId('srs-pnav-current-app')).toHaveTextContent('CATS');
+    it('puts the current app links inline, right after the current app', () => {
+      renderHeader();
+      const labels = within(appsNav())
+        .getAllByRole('link')
+        .map((link) => link.textContent);
+      expect(labels).toEqual(['Site Registry', 'SR Approvals', 'Applications', 'Billing']);
+      const approvals = within(appsNav()).getByRole('link', { name: 'SR Approvals' });
+      expect(approvals).toHaveAttribute('href', '/review');
+      expect(approvals.closest('li.srs-pnav__app-item')).toContainElement(
+        within(appsNav()).getByRole('link', { name: 'Site Registry' }),
+      );
     });
 
-    it('never routes app links through renderLink', () => {
-      const renderLink = vi.fn<RenderLink>((_item, props) => <a {...props} />);
-      renderHeader({ renderLink });
-      const routed = renderLink.mock.calls.map(([item]) => item.href);
-      expect(routed).not.toContain('https://epp.example/site/');
-      expect(routed).toEqual(['/dashboard', '/applications', '/people']);
-    });
-  });
-
-  describe('role filter', () => {
-    it('hides Staff from non-managers', () => {
-      renderHeader({ activePath: '/people' });
-      expect(screen.getByRole('link', { name: 'People' })).toBeInTheDocument();
-      expect(screen.queryByRole('link', { name: 'Staff' })).toBeNull();
+    it('hides links the user lacks the role for', () => {
+      renderHeader({ userRoles: ['internal'] });
+      expect(within(appsNav()).queryByRole('link', { name: 'SR Approvals' })).toBeNull();
+      expect(document.querySelector('.srs-pnav__app-sections')).toBeNull();
     });
 
-    it('shows Staff to managers', () => {
-      renderHeader({ activePath: '/people', userRoles: ['internal', 'manager'] });
-      expect(screen.getByRole('link', { name: 'Staff' })).toHaveAttribute('href', '/staff');
+    it('marks the current page, including the pages a link stands for', () => {
+      renderHeader({
+        currentApp: 'cats',
+        sections: [...CATS_SECTIONS],
+        userRoles: ['internal'],
+        activePath: '/person/42',
+      });
+      const manage = within(appsNav()).getByRole('link', { name: 'Manage' });
+      expect(manage).toHaveAttribute('href', '/people');
+      expect(manage).toHaveAttribute('aria-current', 'page');
+      expect(manage).toHaveClass('srs-pnav__section', 'srs-pnav__section--active');
     });
-  });
 
-  describe('active section', () => {
-    it('marks the matching section as the current page', () => {
-      renderHeader({ activePath: '/applications/42' });
-      const link = within(sectionsNav()).getByRole('link', { name: 'All Applications' });
-      expect(link).toHaveAttribute('aria-current', 'page');
-      expect(within(sectionsNav()).getByRole('link', { name: 'Dashboard' })).not.toHaveAttribute(
+    it('marks no link on the app home page', () => {
+      renderHeader({ activePath: '/search' });
+      expect(within(appsNav()).getByRole('link', { name: 'SR Approvals' })).not.toHaveAttribute(
         'aria-current',
       );
     });
 
-    it('shows the sub-navigation for the active section and marks the current page', () => {
-      renderHeader({ activePath: '/staff', userRoles: ['manager'] });
-      expect(within(sectionsNav()).getByRole('link', { name: 'Manage' })).toHaveAttribute(
+    it('still shows the current app when the user has only one', () => {
+      renderHeader({ apps: [bothApps[0]] });
+      expect(within(appsNav()).getByRole('link', { name: 'Site Registry' })).toHaveAttribute(
         'aria-current',
         'true',
       );
-      const sub = screen.getByRole('navigation', { name: 'Manage pages' });
-      expect(within(sub).getByRole('link', { name: 'Staff' })).toHaveAttribute(
-        'aria-current',
-        'page',
+    });
+
+    it('renders no second row without apps', () => {
+      const { container } = renderHeader({ apps: [] });
+      expect(screen.queryByRole('navigation', { name: 'Applications' })).toBeNull();
+      expect(container.querySelector('.srs-pnav__subheader')).toBeNull();
+    });
+
+    it('uses renderLink for in-app links only', () => {
+      const renderLink = vi.fn<RenderLink>((_item, props) => <a {...props} data-router="" />);
+      renderHeader({ renderLink });
+      expect(renderLink).toHaveBeenCalledTimes(1);
+      expect(renderLink.mock.calls[0][0].id).toBe('sr-approvals');
+      expect(within(appsNav()).getByRole('link', { name: 'SR Approvals' })).toHaveAttribute(
+        'data-router',
       );
-      expect(within(sub).getByRole('link', { name: 'People' })).not.toHaveAttribute('aria-current');
+      expect(within(appsNav()).getByRole('link', { name: 'Applications' })).not.toHaveAttribute(
+        'data-router',
+      );
     });
 
-    it('shows no sub-navigation when the active section has no pages', () => {
-      renderHeader({ activePath: '/dashboard' });
-      expect(screen.queryByRole('navigation', { name: /pages$/ })).toBeNull();
+    it('reads a badge as part of the link name', () => {
+      renderHeader({ sections: [{ ...siteSections[0], badge: 3 }] });
+      expect(within(appsNav()).getByRole('link', { name: 'SR Approvals 3' })).toBeInTheDocument();
     });
-
-    it('marks nothing when the path matches no section', () => {
-      const { container } = renderHeader({ activePath: '/somewhere-else' });
-      expect(container.querySelector('[aria-current="page"]')).toBeNull();
-    });
-  });
-
-  it('renders every item as a link with an href, so it can open in a new tab', async () => {
-    const user = userEvent.setup();
-    const { container } = renderHeader({ activePath: '/people', userRoles: ['manager'] });
-    await user.click(screen.getByRole('button', { name: 'Menu' }));
-    const links = container.querySelectorAll('.srs-pnav a');
-    expect(links.length).toBeGreaterThan(10);
-    links.forEach((link) => expect(link.getAttribute('href')).toBeTruthy());
-  });
-
-  it('shows badges next to the label', () => {
-    renderHeader({
-      sections: [{ id: 'cart', label: 'Cart', href: '/site/cart', badge: 3 }],
-    });
-    expect(screen.getByRole('link', { name: 'Cart 3' })).toBeInTheDocument();
   });
 
   it('renders the utilities slot', () => {
@@ -144,30 +133,50 @@ describe('PlatformHeader', () => {
     expect(screen.getByRole('button', { name: 'Account' })).toBeInTheDocument();
   });
 
-  it('uses renderLink output for in-app links', () => {
-    const renderLink: RenderLink = (item, props) => <a data-router={item.id} {...props} />;
-    renderHeader({ renderLink });
-    expect(within(sectionsNav()).getByRole('link', { name: 'Dashboard' })).toHaveAttribute(
-      'data-router',
-      'dashboard',
-    );
+  it('renders every link with an href, so it can open in a new tab', async () => {
+    const user = userEvent.setup();
+    const { container } = renderHeader({ programs, currentProgram: 'srs' });
+    await user.click(screen.getByRole('button', { name: 'Menu' }));
+    const links = container.querySelectorAll('.srs-pnav a');
+    expect(links.length).toBeGreaterThan(8);
+    links.forEach((link) => expect(link.getAttribute('href')).toBeTruthy());
   });
 
   describe('mobile menu', () => {
-    it('opens and closes with the menu button', async () => {
+    it('opens with programs, apps and the current app links, and closes again', async () => {
       const user = userEvent.setup();
-      renderHeader();
+      renderHeader({ programs, currentProgram: 'srs', activePath: '/review' });
       const button = screen.getByRole('button', { name: 'Menu' });
       expect(button).toHaveAttribute('aria-expanded', 'false');
 
       await user.click(button);
       expect(button).toHaveAttribute('aria-expanded', 'true');
-      const menu = screen.getByRole('navigation', { name: 'CATS sections (menu)' });
+      const menu = screen.getByRole('navigation', { name: 'Applications (menu)' });
       expect(menu.closest('[id]')).toHaveAttribute('id', button.getAttribute('aria-controls'));
-      expect(within(menu).getByRole('link', { name: 'People' })).toBeInTheDocument();
+      const approvals = within(menu).getByRole('link', { name: 'SR Approvals' });
+      expect(approvals).toHaveAttribute('aria-current', 'page');
+      expect(approvals).toHaveClass('srs-pnav__mobile-link--active');
+      expect(within(menu).getByRole('link', { name: 'Site Registry' })).toHaveAttribute(
+        'aria-current',
+        'true',
+      );
+      expect(
+        within(screen.getByRole('navigation', { name: 'Programs (menu)' })).getByRole('link', {
+          name: 'Site Remediation Services',
+        }),
+      ).toHaveAttribute('aria-current', 'true');
 
       await user.click(button);
-      expect(screen.queryByRole('navigation', { name: 'CATS sections (menu)' })).toBeNull();
+      expect(screen.queryByRole('navigation', { name: 'Applications (menu)' })).toBeNull();
+    });
+
+    it('repeats the utilities at the end of the menu', async () => {
+      const user = userEvent.setup();
+      renderHeader({ utilities: <button type="button">Account</button> });
+      await user.click(screen.getByRole('button', { name: 'Menu' }));
+      const copies = screen.getAllByRole('button', { name: 'Account' });
+      expect(copies).toHaveLength(2);
+      expect(copies[1].closest('.srs-pnav__mobile-utilities')).not.toBeNull();
     });
 
     it('closes on Escape and returns focus to the menu button', async () => {
@@ -194,8 +203,8 @@ describe('PlatformHeader', () => {
       );
       renderHeader({ renderLink });
       await user.click(screen.getByRole('button', { name: 'Menu' }));
-      const menu = screen.getByRole('navigation', { name: 'CATS sections (menu)' });
-      await user.click(within(menu).getByRole('link', { name: 'All Applications' }));
+      const menu = screen.getByRole('navigation', { name: 'Applications (menu)' });
+      await user.click(within(menu).getByRole('link', { name: 'SR Approvals' }));
       expect(screen.getByRole('button', { name: 'Menu' })).toHaveAttribute(
         'aria-expanded',
         'false',
@@ -208,13 +217,12 @@ describe('PlatformHeader', () => {
     renderHeader({ utilities: <button type="button">Account</button> });
     const order = [
       screen.getByRole('link', { name: /Environmental Protection Platform/ }),
-      screen.getByRole('link', { name: 'SITE' }),
-      screen.getByRole('link', { name: 'CATS' }),
       screen.getByRole('button', { name: 'Account' }),
       screen.getByRole('button', { name: 'Menu' }),
-      within(sectionsNav()).getByRole('link', { name: 'Dashboard' }),
-      within(sectionsNav()).getByRole('link', { name: 'All Applications' }),
-      within(sectionsNav()).getByRole('link', { name: 'Manage' }),
+      within(appsNav()).getByRole('link', { name: 'Site Registry' }),
+      within(appsNav()).getByRole('link', { name: 'SR Approvals' }),
+      within(appsNav()).getByRole('link', { name: 'Applications' }),
+      within(appsNav()).getByRole('link', { name: 'Billing' }),
     ];
     for (const element of order) {
       await user.tab();
@@ -223,42 +231,73 @@ describe('PlatformHeader', () => {
   });
 
   describe('accessibility', () => {
-    it('has no axe violations with the sub-navigation shown', async () => {
-      const { container } = renderHeader({ activePath: '/staff', userRoles: ['manager'] });
+    it('has no axe violations on desktop', async () => {
+      const { container } = renderHeader({ activePath: '/review' });
       expect(await axeViolations(container)).toEqual([]);
     });
 
     it('has no axe violations with the mobile menu open', async () => {
       const user = userEvent.setup();
-      const { container } = renderHeader();
+      const { container } = renderHeader({ programs, currentProgram: 'srs' });
       await user.click(screen.getByRole('button', { name: 'Menu' }));
-      expect(await axeViolations(container)).toEqual([]);
-    });
-
-    it('has no axe violations in the single-app view', async () => {
-      const { container } = renderHeader({ apps: [bothApps[1]] });
       expect(await axeViolations(container)).toEqual([]);
     });
   });
 });
 
-describe('mobile active state', () => {
-  it('marks the current page in the menu with the block modifier class', async () => {
-    const user = userEvent.setup();
-    render(
-      <PlatformHeader
-        currentApp="cats"
+describe('PlatformLayout', () => {
+  function renderLayout(props: Partial<PlatformHeaderProps> = {}) {
+    return render(
+      <PlatformLayout
+        currentApp="site"
         apps={bothApps}
-        sections={catsSections}
-        userRoles={['manager']}
-        activePath="/staff"
-      />,
+        sections={[]}
+        userRoles={[]}
+        programs={programs}
+        currentProgram="srs"
+        {...props}
+      >
+        <h1>Page</h1>
+      </PlatformLayout>,
     );
-    await user.click(screen.getByRole('button', { name: 'Menu' }));
-    const menu = screen.getByRole('navigation', { name: 'CATS sections (menu)' });
-    const staff = within(menu).getByRole('link', { name: 'Staff' });
-    expect(staff).toHaveAttribute('aria-current', 'page');
-    expect(staff).toHaveClass('srs-pnav__mobile-link--active');
-    expect(staff.className).not.toMatch(/--child--active/);
+  }
+
+  it('renders a skip link, the header, the program rail and main content', () => {
+    renderLayout();
+    expect(screen.getByRole('link', { name: 'Skip to main content' })).toHaveAttribute(
+      'href',
+      '#main-content',
+    );
+    expect(screen.getByRole('banner')).toBeInTheDocument();
+    const rail = screen.getByRole('navigation', { name: 'Programs' });
+    const srs = within(rail).getByRole('link', { name: 'Site Remediation Services' });
+    expect(srs).toHaveAttribute('href', 'https://epp.example/srs/');
+    expect(srs).toHaveAttribute('aria-current', 'true');
+    expect(within(rail).getByRole('link', { name: 'Program two' })).not.toHaveAttribute(
+      'aria-current',
+    );
+    expect(screen.getByRole('main')).toContainElement(
+      screen.getByRole('heading', { name: 'Page' }),
+    );
+  });
+
+  it('shows image icons with empty alt, and the id when there is no icon', () => {
+    renderLayout({
+      programs: [{ ...programs[0], iconSrc: '/srs.png' }, { ...programs[1] }],
+    });
+    const rail = screen.getByRole('navigation', { name: 'Programs' });
+    expect(rail.querySelector('img')).toHaveAttribute('alt', '');
+    expect(within(rail).getByText('IPM')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('hides the rail with only one program', () => {
+    const { container } = renderLayout({ programs: [programs[0]] });
+    expect(screen.queryByRole('navigation', { name: 'Programs' })).toBeNull();
+    expect(container.querySelector('.srs-pnav-layout__body--with-rail')).toBeNull();
+  });
+
+  it('has no axe violations', async () => {
+    const { container } = renderLayout();
+    expect(await axeViolations(container)).toEqual([]);
   });
 });

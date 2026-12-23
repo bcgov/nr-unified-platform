@@ -1,6 +1,30 @@
 import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { PlatformHeader, resolvePlatformNav, type PlatformAppId, type RenderLink } from '../src';
+import {
+  PlatformIcon,
+  PlatformLayout,
+  resolvePlatformNav,
+  type PlatformAppId,
+  type ProgramLink,
+  type RenderLink,
+} from '../src';
+
+// Placeholder programs: only SRS's full name is known; the others use their Figma codes.
+const PROGRAMS: ProgramLink[] = [
+  { id: 'srs', label: 'Site Remediation Services', href: '?app=site&path=/search' },
+  { id: 'ipm', label: 'IPM', href: '#ipm' },
+  { id: 'ori', label: 'ORI', href: '#ori' },
+  { id: 'haz', label: 'HAZ', href: '#haz' },
+];
+
+// The design's top-bar utility icons (placeholders: they do nothing here).
+const UTILITIES = [
+  ['search', 'Search'],
+  ['chart', 'Reports'],
+  ['settings', 'Settings'],
+  ['info', 'Help'],
+  ['grid', 'App menu'],
+] as const;
 
 const TOKEN_ROLES = {
   'cats-internal-user': 'CATS internal',
@@ -30,8 +54,12 @@ function Playground() {
   const nav = resolvePlatformNav({
     currentApp: app,
     tokenRoles: roles,
-    urls: { cats: '?app=cats&path=/dashboard', site: '?app=site&path=/search' },
+    urls: { cats: '?app=cats&path=/', site: '?app=site&path=/search' },
     roleConfig: { catsManager: 'cats-cssa-manager' },
+    additionalApps: [
+      { id: 'billing', label: 'Billing', href: '#billing' },
+      { id: 'my-work', label: 'My Work', href: '#my-work' },
+    ],
   });
 
   // Stand-in for a router link: updates state instead of loading a page.
@@ -53,21 +81,22 @@ function Playground() {
     );
 
   return (
-    <>
-      <PlatformHeader
-        currentApp={app}
-        apps={nav.apps}
-        sections={nav.sections}
-        userRoles={nav.userRoles}
-        activePath={path}
-        renderLink={renderLink}
-        logoSrc="/bc-logo.png"
-        utilities={
-          <button type="button" className="util">
-            Account
-          </button>
-        }
-      />
+    <PlatformLayout
+      currentApp={app}
+      programs={PROGRAMS}
+      currentProgram="srs"
+      apps={nav.apps}
+      sections={nav.sections}
+      userRoles={nav.userRoles}
+      activePath={path}
+      renderLink={renderLink}
+      logoSrc="/bc-logo.png"
+      utilities={UTILITIES.map(([icon, label]) => (
+        <button key={icon} type="button" className="util" aria-label={label} title={label}>
+          <PlatformIcon name={icon} />
+        </button>
+      ))}
+    >
       <div className="controls">
         <fieldset>
           <legend>Current app</legend>
@@ -95,14 +124,15 @@ function Playground() {
           <input value={path} onChange={(e) => setPath(e.target.value)} />
         </fieldset>
       </div>
-      <main>
+      <div className="page">
         <p>
           primaryRole: <code>{nav.primaryRole}</code> · userRoles:{' '}
           <code>{nav.userRoles.join(', ') || '—'}</code> · hasAccess:{' '}
-          <code>{String(nav.hasAccess)}</code>
+          <code>{String(nav.hasAccess)}</code> · showPlatformNav:{' '}
+          <code>{String(nav.showPlatformNav)}</code>
         </p>
-      </main>
-    </>
+      </div>
+    </PlatformLayout>
   );
 }
 

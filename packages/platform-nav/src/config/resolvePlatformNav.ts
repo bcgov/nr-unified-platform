@@ -23,13 +23,17 @@ export interface ResolvePlatformNavInput {
   urls: { cats: string; site: string };
   /** The app's role-name env values. Blank values fall back to the defaults. */
   roleConfig?: Partial<PlatformRoleConfig>;
+  /** Other SRS apps for the subheader (for example Billing, My Work), shown after SITE and CATS. */
+  additionalApps?: AppLink[];
+  /** Override the subheader labels (defaults: SITE "Site Registry", CATS "Applications"). */
+  appLabels?: Partial<Record<PlatformAppId, string>>;
 }
 
 export interface ResolvedPlatformNav {
   currentApp: PlatformAppId;
-  /** Apps for the switcher: the staff apps the user can use, always including the current one. */
+  /** Apps for the subheader: the staff apps the user can use (always including the current one), then `additionalApps`. */
   apps: AppLink[];
-  /** The current app's sections, already filtered by `userRoles`. */
+  /** The current app's links for the second header row, already filtered by `userRoles`. */
   sections: NavItem[];
   /** App-local roles for the current app, for `PlatformHeader.userRoles`. */
   userRoles: string[];
@@ -37,12 +41,18 @@ export interface ResolvedPlatformNav {
   primaryRole: string;
   /** Whether the user is allowed to use the current app (ADR 0003). */
   hasAccess: boolean;
+  /**
+   * Whether the app should render the platform navigation: true for staff of the current app.
+   * When false (SITE clients and the public, or staff without access), keep the app's own header.
+   */
+  showPlatformNav: boolean;
   /** Staff app access, independent of the current app. */
   access: { cats: boolean; site: boolean };
 }
 
-const APP_LABELS: Record<PlatformAppId, string> = { site: 'SITE', cats: 'CATS' };
-/** Display order in the switcher, as in the design: SITE | CATS. */
+/** Subheader labels from the platform design. */
+const APP_LABELS: Record<PlatformAppId, string> = { site: 'Site Registry', cats: 'Applications' };
+/** Display order in the subheader, as in the design: Site Registry | Applications. */
 const APP_ORDER: PlatformAppId[] = ['site', 'cats'];
 
 /**
@@ -72,9 +82,15 @@ export function resolvePlatformNav(input: ResolvePlatformNavInput): ResolvedPlat
     site: siteRoles.includes(SiteRole.INTERNAL) || siteRoles.includes(SiteRole.SR),
   };
 
-  const apps: AppLink[] = APP_ORDER.filter((id) => access[id] || id === input.currentApp).map(
-    (id) => ({ id, label: APP_LABELS[id], href: input.urls[id] }),
-  );
+  const labels = { ...APP_LABELS, ...input.appLabels };
+  const apps: AppLink[] = [
+    ...APP_ORDER.filter((id) => access[id] || id === input.currentApp).map((id) => ({
+      id,
+      label: labels[id],
+      href: input.urls[id],
+    })),
+    ...(input.additionalApps ?? []),
+  ];
 
   if (input.currentApp === 'cats') {
     const primaryRole = access.cats ? CatsRole.INTERNAL : CatsRole.NOT_LOGGED_IN;
@@ -86,19 +102,25 @@ export function resolvePlatformNav(input: ResolvePlatformNavInput): ResolvedPlat
       userRoles: catsRoles,
       primaryRole,
       hasAccess: access.cats,
+      showPlatformNav: access.cats,
       access,
     };
   }
 
   const userRoles = siteRoles.length > 0 ? siteRoles : [SiteRole.PUBLIC];
+  // SITE shows its client UI when the client role is present (client > sr > internal).
+  const siteStaffNav = access.site && sitePrimary !== SiteRole.CLIENT;
   return {
     currentApp: 'site',
     apps,
-    sections: filterByRoles([...SITE_SECTIONS[sitePrimary]], userRoles),
+    // Proof of concept: platform navigation for SITE staff only; clients and the public keep
+    // today's SITE header (ADR 0004).
+    sections: siteStaffNav ? filterByRoles([...SITE_SECTIONS], userRoles) : [],
     userRoles,
     primaryRole: sitePrimary,
     // SITE also serves external clients and the public, so everyone may use it.
     hasAccess: true,
+    showPlatformNav: siteStaffNav,
     access,
   };
 }

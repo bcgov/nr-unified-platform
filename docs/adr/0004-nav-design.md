@@ -3,33 +3,45 @@
 - Status: Proposed
 - Date: 2026-12-23
 - Jira: SRS-1828 / A0, A2, A4
+- Design: [Figma prototype "SRS Platform (New)"](https://www.figma.com/proto/Od21HUFMoqh2JikgmxH1Ss/SRS-Platform--New-?page-id=0%3A1&node-id=1-672&starting-point-node-id=1%3A672&scaling=scale-down-width&content-scaling=fixed) (Figma sign-in required), frame "SRS - My Submissions"; sample in [image.png](../image.png)
 
 ## Context
-Both apps use a left side navigation. The SRS-1828 brief ([PROJECT_SCOPE.md](../PROJECT_SCOPE.md)) asks for a consistent top navigation, a clear app switch, a visible active section, role-based items and normal browser link behaviour (new tab, deep links). The platform design sample ([image.png](../image.png)) shows a two-tier header: a platform bar ("Environmental Protection Platform", utility icons) and a row of section links.
+Both apps use a left side navigation. The SRS-1828 brief ([PROJECT_SCOPE.md](../PROJECT_SCOPE.md)) asks for a consistent top navigation, a clear app switch, a visible active section, role-based items and normal browser link behaviour (new tab, deep links). The Figma platform design defines a header, a subheader and a left program rail, optimised for 1440 px, 768 px and 375 px.
 
 ## Decision
-A two-tier header, `PlatformHeader`, in `@bcgov/srs-platform-nav`:
+Unified navigation has three parts, all in `@bcgov/srs-platform-nav`. This ADR covers the proof of concept (PoC); later items are listed under open questions.
 
-1. **Platform bar:** BC logo, "Environmental Protection Platform" title, an app indicator, and a slot for utilities (account menu, cart, help).
-2. **App indicator / switcher:** "SITE | CATS" links when the user can use both apps, with the current app marked `aria-current="true"`. With one app, its name is shown as plain text.
-3. **Section row:** the current app's sections as links. The active one has `aria-current="page"`.
-4. **Sub-navigation:** when the active section has children (SITE Search → Text | Map, CATS Manage → People | Staff), they appear as a second row of tabs-style links under the section row. We chose this over a dropdown because every view stays one visible click away, and every item is a real link that can open in a new tab.
-5. **Mobile (< 768 px):** a menu button opens a panel that lists the same links. Escape closes it.
+1. **Top bar (54 px)**, `PlatformHeader`: BC logo, a 32 px divider and "Environmental Protection Platform" (bold H4). On the right, a utilities slot for the design's 40 px icon buttons (search, reports, settings, help, app menu), filled by each app.
+2. **Second row (40 px)**: the **SRS apps**, "Site Registry" (SITE) | "Applications" (CATS) | further apps such as "Billing" and "My Work" once they exist. The current app is underlined in link colour. **The current app's own links follow inline after its tab**, for example `Site Registry · SR Approvals | Applications | Billing | My Work`. App links are plain `<a href>`; in-app links go through the app's router (`renderLink`). A user with one app still sees that app's name. The current page has `aria-current="page"` and is underlined.
+3. **Program rail (60 px)**, `ProgramRail` / `PlatformLayout`: one 40 px icon per program area (SRS, IPM, ORI, HAZ in the design), with the current one outlined in 2 px #053662. The list is passed in by the app, filtered by access. The rail is hidden when there is only one program.
 
-Sections per app:
-- **CATS:** Dashboard · All Applications · Manage (People, Staff — Staff for managers only)
-- **SITE staff:** Dashboard · Search (Text, Map) · SR Approvals (sr only)
-- **SITE client:** Dashboard · Search (Text, Map) · Folios · Site Details · Cart
-- **SITE public:** Search (Text, Map)
+Content is centred in a 1116 px slot with 36 px gutters. Below 768 px the second row, the rail and the utilities move into a menu (programs, then apps with the current app's links under it, then the utilities).
+
+Links per app (PoC):
+- **CATS staff:** Manage → `/people`. It also counts as current on `/person/*` and `/staff`. The app tab itself (Applications) leads to the CATS entry URL. Today CATS `/` renders the People search, the same page as `/people`.
+- **SITE staff:** SR Approvals → `/review`, for site registrars only. The app tab (Site Registry) leads to the **Search page, redesigned with a Map/List toggle, as the Site Registry home screen**. Building that page is app work (A4/A6), not part of this package.
+- **SITE client and public users keep today's SITE header** for the PoC. `resolvePlatformNav` returns `showPlatformNav: false` for them (and for anyone without access to the current app); the app renders its existing header in that case.
+
+Dashboards (CATS and SITE), the Text/Map search pages as separate links, and the client items (Folios, Site Details, Cart) are out of scope for the PoC.
+
+Styling uses `@bcgov/design-tokens` 3.2.0 CSS variables (for example `--typography-bold-h4`, `--typography-regular-small-body`, `--surface-color-border-default`, `--surface-color-background-dark-blue`), with the token values as fallbacks.
 
 ## Consequences
-- The left navigation goes away in both apps once the flag is on (A5/A6). Every old left-nav destination stays reachable from the header.
-- Full-width page layouts need checking in both apps.
+- For staff, the left navigation in both apps goes away once the flag is on (A5/A6). Dashboards and the separate search pages are no longer linked from the navigation; they must stay reachable by URL, or be retired, until the open questions below are answered.
+- CATS Staff (manager only) is reached from the People page, not from the header.
+- The CATS applications list (`/applications`, "All Applications" in today's side nav) has no navigation link in the PoC.
+- SITE needs two layouts during the PoC: the platform layout for staff and the current header for clients and the public.
+- The page background in the design is #EDEBE9 with white content cards; the apps' layouts need adjusting.
 
 ## Open questions
 | Question | Owner | Answer |
 |---|---|---|
-| Link to the final Figma file and prototype. | Designer | |
-| Are "Applications", "Billing" and "My Work" in the sample image future platform items, or placeholders? | PO / designer | |
-| Which utility icons are in scope (search, reports, settings, help, app launcher)? | PO / designer | |
-| Should "Manage" be one section with sub-tabs, or People and Staff as top-level sections? | PO | |
+| Do the CATS and SITE dashboards stay, and if so where are they linked from (app tab, utilities, a link in the second row)? | PO | |
+| When do SITE clients and the public move to the platform navigation, and where do Folios, Site Details and Cart go? | PO / designer | |
+| Is reaching CATS Staff from the People page enough, or does Manage need a sub-menu? | PO | |
+| Should the CATS app tab (Applications) open the applications list (`/applications`) instead of today's `/` (People search)? Without that, the list is not linked from the navigation. | PO / CATS team | |
+| Search with the Map/List toggle as the Site Registry home: does it replace `/search` and `/map`, and which URL is the home (A4)? | PO / SITE team | |
+| Full names, URLs and icon images (SRS.png, IPM.png, ORI.png, HAZ.png) for the rail programs. Who decides who can see each? | PO / designer | |
+| Are "Billing" and "My Work" real apps? Which URLs, and who builds them? | PO | |
+| What do the top-bar utilities (search, reports, settings, help, app menu) do in each app? | PO / designer | |
+| Should the 1116 px content slot also apply to page content, or only to the header? | Designer | |

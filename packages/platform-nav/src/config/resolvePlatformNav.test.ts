@@ -1,4 +1,3 @@
-import type { NavItem } from '../types';
 import { resolvePlatformNav, type PlatformAppId } from './resolvePlatformNav';
 import { mergeRoleConfig, normalizeTokenRoles } from './roles';
 
@@ -11,13 +10,6 @@ const SITE_INTERNAL = 'site-internal-user';
 const SITE_SR = 'site-site-registrar';
 const SITE_CLIENT = 'site-external-user';
 
-/** Flattens sections to `Label` / `Parent > Child` strings for readable expectations. */
-function labels(sections: NavItem[]): string[] {
-  return sections.flatMap((s) =>
-    s.children ? s.children.map((c) => `${s.label} > ${c.label}`) : [s.label],
-  );
-}
-
 interface Case {
   name: string;
   currentApp: PlatformAppId;
@@ -28,21 +20,8 @@ interface Case {
   userRoles: string[];
   primaryRole: string;
   hasAccess: boolean;
+  showPlatformNav: boolean;
 }
-
-const CATS_STAFF = ['Dashboard', 'All Applications', 'Manage > People'];
-const CATS_MANAGER_MENU = ['Dashboard', 'All Applications', 'Manage > People', 'Manage > Staff'];
-const SITE_STAFF = ['Dashboard', 'Search > Text', 'Search > Map'];
-const SITE_SR_MENU = [...SITE_STAFF, 'SR Approvals'];
-const SITE_CLIENT_MENU = [
-  'Dashboard',
-  'Search > Text',
-  'Search > Map',
-  'Folios',
-  'Site Details',
-  'Cart',
-];
-const SITE_PUBLIC_MENU = ['Search > Text', 'Search > Map'];
 
 const cases: Case[] = [
   // CATS
@@ -51,30 +30,33 @@ const cases: Case[] = [
     currentApp: 'cats',
     tokenRoles: [CATS_INTERNAL],
     apps: ['cats'],
-    sections: CATS_STAFF,
+    sections: ['Manage'],
     userRoles: ['internal'],
     primaryRole: 'internal',
     hasAccess: true,
+    showPlatformNav: true,
   },
   {
     name: 'CATS manager in CATS',
     currentApp: 'cats',
     tokenRoles: [CATS_INTERNAL, CATS_MANAGER],
     apps: ['cats'],
-    sections: CATS_MANAGER_MENU,
+    sections: ['Manage'],
     userRoles: ['internal', 'manager'],
     primaryRole: 'internal',
     hasAccess: true,
+    showPlatformNav: true,
   },
   {
     name: 'staff with both apps, in CATS',
     currentApp: 'cats',
     tokenRoles: [CATS_INTERNAL, SITE_INTERNAL],
     apps: ['site', 'cats'],
-    sections: CATS_STAFF,
+    sections: ['Manage'],
     userRoles: ['internal'],
     primaryRole: 'internal',
     hasAccess: true,
+    showPlatformNav: true,
   },
   {
     name: 'SITE-only staff opening CATS',
@@ -85,6 +67,7 @@ const cases: Case[] = [
     userRoles: [],
     primaryRole: 'not-logged-in',
     hasAccess: false,
+    showPlatformNav: false,
   },
   {
     name: 'BCeID user in CATS',
@@ -96,6 +79,7 @@ const cases: Case[] = [
     userRoles: ['external'],
     primaryRole: 'not-logged-in',
     hasAccess: false,
+    showPlatformNav: false,
   },
   {
     name: 'no roles in CATS',
@@ -106,6 +90,7 @@ const cases: Case[] = [
     userRoles: [],
     primaryRole: 'not-logged-in',
     hasAccess: false,
+    showPlatformNav: false,
   },
   // SITE
   {
@@ -113,81 +98,89 @@ const cases: Case[] = [
     currentApp: 'site',
     tokenRoles: [SITE_INTERNAL],
     apps: ['site'],
-    sections: SITE_STAFF,
+    sections: [],
     userRoles: ['internal'],
     primaryRole: 'internal',
     hasAccess: true,
+    showPlatformNav: true,
   },
   {
     name: 'site registrar in SITE',
     currentApp: 'site',
     tokenRoles: [SITE_SR],
     apps: ['site'],
-    sections: SITE_SR_MENU,
+    sections: ['SR Approvals'],
     userRoles: ['sr'],
     primaryRole: 'sr',
     hasAccess: true,
+    showPlatformNav: true,
   },
   {
     name: 'site registrar who is also internal',
     currentApp: 'site',
     tokenRoles: [SITE_INTERNAL, SITE_SR],
     apps: ['site'],
-    sections: SITE_SR_MENU,
+    sections: ['SR Approvals'],
     userRoles: ['sr', 'internal'],
     primaryRole: 'sr',
     hasAccess: true,
+    showPlatformNav: true,
   },
   {
     name: 'staff with both apps, in SITE',
     currentApp: 'site',
     tokenRoles: [SITE_SR, CATS_INTERNAL, CATS_MANAGER],
     apps: ['site', 'cats'],
-    sections: SITE_SR_MENU,
+    sections: ['SR Approvals'],
     userRoles: ['sr'],
     primaryRole: 'sr',
     hasAccess: true,
+    showPlatformNav: true,
   },
   {
     name: 'CATS-only staff opening SITE',
     currentApp: 'site',
     tokenRoles: [CATS_INTERNAL],
     apps: ['site', 'cats'],
-    sections: SITE_PUBLIC_MENU,
+    sections: [],
     userRoles: ['public'],
     primaryRole: 'public',
     hasAccess: true,
+    showPlatformNav: false,
   },
   {
-    name: 'external client in SITE',
+    name: 'external client in SITE (keeps the SITE header)',
     currentApp: 'site',
     tokenRoles: [SITE_CLIENT],
     identityProvider: 'bceid',
     apps: ['site'],
-    sections: SITE_CLIENT_MENU,
+    sections: [],
     userRoles: ['client'],
     primaryRole: 'client',
     hasAccess: true,
+    showPlatformNav: false,
   },
   {
     name: 'client role wins over internal (SITE priority)',
     currentApp: 'site',
     tokenRoles: [SITE_INTERNAL, SITE_CLIENT],
     apps: ['site'],
-    sections: SITE_CLIENT_MENU,
+    sections: [],
     userRoles: ['client', 'internal'],
     primaryRole: 'client',
     hasAccess: true,
+    showPlatformNav: false,
   },
   {
     name: 'public (no roles) in SITE',
     currentApp: 'site',
     tokenRoles: undefined,
     apps: ['site'],
-    sections: SITE_PUBLIC_MENU,
+    sections: [],
     userRoles: ['public'],
     primaryRole: 'public',
     hasAccess: true,
+    showPlatformNav: false,
   },
 ];
 
@@ -201,22 +194,43 @@ describe('resolvePlatformNav', () => {
       roleConfig,
     });
     expect(result.apps.map((a) => a.id)).toEqual(c.apps);
-    expect(labels(result.sections)).toEqual(c.sections);
+    expect(result.sections.map((s) => s.label)).toEqual(c.sections);
     expect(result.userRoles).toEqual(c.userRoles);
     expect(result.primaryRole).toBe(c.primaryRole);
     expect(result.hasAccess).toBe(c.hasAccess);
+    expect(result.showPlatformNav).toBe(c.showPlatformNav);
   });
 
-  it('takes app URLs from the input', () => {
+  it('takes app URLs from the input and uses the design labels', () => {
     const result = resolvePlatformNav({
       currentApp: 'cats',
       tokenRoles: [CATS_INTERNAL, SITE_INTERNAL],
       urls,
     });
     expect(result.apps).toEqual([
-      { id: 'site', label: 'SITE', href: urls.site },
-      { id: 'cats', label: 'CATS', href: urls.cats },
+      { id: 'site', label: 'Site Registry', href: urls.site },
+      { id: 'cats', label: 'Applications', href: urls.cats },
     ]);
+  });
+
+  it('appends additional apps and accepts label overrides', () => {
+    const result = resolvePlatformNav({
+      currentApp: 'site',
+      tokenRoles: [SITE_INTERNAL],
+      urls,
+      appLabels: { site: 'SITE' },
+      additionalApps: [{ id: 'billing', label: 'Billing', href: '/billing/' }],
+    });
+    expect(result.apps.map((a) => a.label)).toEqual(['SITE', 'Billing']);
+  });
+
+  it('keeps Manage active on the person and staff pages', () => {
+    const [manage] = resolvePlatformNav({
+      currentApp: 'cats',
+      tokenRoles: [CATS_INTERNAL],
+      urls,
+    }).sections;
+    expect(manage).toMatchObject({ href: '/people', activeFor: ['/person', '/staff'] });
   });
 
   it('gives nobody the manager role when the manager role name is not configured', () => {
@@ -226,7 +240,6 @@ describe('resolvePlatformNav', () => {
       urls,
     });
     expect(result.userRoles).toEqual(['internal']);
-    expect(labels(result.sections)).toEqual(CATS_STAFF);
   });
 
   it('uses role names from the app config', () => {
@@ -248,7 +261,7 @@ describe('resolvePlatformNav', () => {
     const first = resolvePlatformNav({ currentApp: 'site', tokenRoles: [SITE_SR], urls });
     first.sections.pop();
     const second = resolvePlatformNav({ currentApp: 'site', tokenRoles: [SITE_SR], urls });
-    expect(labels(second.sections)).toEqual(SITE_SR_MENU);
+    expect(second.sections.map((s) => s.label)).toEqual(['SR Approvals']);
   });
 });
 

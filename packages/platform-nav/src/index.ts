@@ -2,8 +2,14 @@ import './PlatformHeader/PlatformHeader.css';
 
 export { PlatformHeader } from './PlatformHeader/PlatformHeader';
 export type { PlatformHeaderProps } from './PlatformHeader/PlatformHeader';
+export { PlatformLayout } from './PlatformHeader/PlatformLayout';
+export type { PlatformLayoutProps } from './PlatformHeader/PlatformLayout';
+export { ProgramRail } from './PlatformHeader/ProgramRail';
+export type { ProgramRailProps } from './PlatformHeader/ProgramRail';
 export { filterByRoles, findActive } from './PlatformHeader/navUtils';
-export type { AppId, AppLink, LinkRenderProps, NavItem, RenderLink } from './types';
+export { PlatformIcon } from './icons';
+export type { PlatformIconName } from './icons';
+export type { AppId, AppLink, LinkRenderProps, NavItem, ProgramLink, RenderLink } from './types';
 
 export { resolvePlatformNav } from './config/resolvePlatformNav';
 export type {

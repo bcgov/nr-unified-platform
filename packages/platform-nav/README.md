@@ -1,10 +1,11 @@
 # @bcgov/srs-platform-nav
 
-The unified platform header for the SRS applications **CATS** and **SITE** (SRS-1828):
+The unified platform navigation for the SRS applications **CATS** and **SITE** (SRS-1828), built from the Figma "SRS Platform (New)" design ([ADR 0004](../../docs/adr/0004-nav-design.md)):
 
-- a platform bar with the logo, the "Environmental Protection Platform" title, an app switcher (SITE | CATS) and a utilities slot;
-- the current app's sections as top-level links, with a sub-navigation row for the active section (for example Search → Text | Map);
-- a small-screen menu.
+- a **top bar** with the logo, the "Environmental Protection Platform" title and a utilities slot;
+- a **second row** with the SRS apps and, inline after the current app, that app's own links: `Site Registry · SR Approvals | Applications | Billing | My Work`;
+- a **program rail** on the left (SRS, …);
+- a small-screen menu that holds all of it below 768 px.
 
 Every item is a real `<a href>`, so middle-click, "open in new tab" and deep links keep working.
 
@@ -24,18 +25,18 @@ Peer dependencies: `react` and `react-dom` ^18. The output is ES2019 ESM + CJS w
 
 ## Use
 
-Import the stylesheet once and render the header with the result of `resolvePlatformNav`:
+Import the stylesheet once and wrap the app's routes in `PlatformLayout` (header, rail, skip link and `<main>`), fed by `resolvePlatformNav`. Use `PlatformHeader` on its own if the app keeps its own page frame. When `showPlatformNav` is false (SITE clients and the public in the proof of concept), keep rendering the app's existing header.
 
 ```tsx
 import '@bcgov/srs-platform-nav/style.css';
-import { PlatformHeader, resolvePlatformNav, type RenderLink } from '@bcgov/srs-platform-nav';
+import { PlatformLayout, resolvePlatformNav, type RenderLink } from '@bcgov/srs-platform-nav';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from 'react-oidc-context';
 import logo from '../../images/logos/logo-banner.png';
 
 const renderLink: RenderLink = (item, { href, ...props }) => <Link to={item.href} {...props} />;
 
-export function AppHeader() {
+export function AppFrame({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
   const { pathname } = useLocation();
   const env = (window as any)._env_ ?? {};
@@ -51,17 +52,23 @@ export function AppHeader() {
     },
   });
 
+  if (!nav.showPlatformNav) return <LegacyLayout>{children}</LegacyLayout>;
+
   return (
-    <PlatformHeader
+    <PlatformLayout
       currentApp="cats"
       apps={nav.apps}
       sections={nav.sections}
       userRoles={nav.userRoles}
+      programs={programs /* from runtime config, filtered by access */}
+      currentProgram="srs"
       activePath={pathname}
       renderLink={renderLink}
       logoSrc={logo}
       utilities={<UserAccount />}
-    />
+    >
+      {children}
+    </PlatformLayout>
   );
 }
 ```
@@ -79,42 +86,52 @@ Pass `activePath` from the router (`useLocation().pathname`). The default, `wind
 | `identityProvider` | `profile.identity_provider`; `bceid` marks a CATS external user |
 | `urls` | `{ cats, site }` entry URLs from runtime config; never hard-coded |
 | `roleConfig` | token role names from the app's env; blank values fall back to the defaults |
+| `additionalApps` | more SRS apps for the second row (for example Billing, My Work) |
+| `appLabels` | override the app labels (defaults: "Site Registry", "Applications") |
 
-Returns `{ apps, sections, userRoles, primaryRole, hasAccess, access }`.
+Returns `{ apps, sections, userRoles, primaryRole, hasAccess, access, showPlatformNav }`.
 
-App access ([ADR 0003](../../docs/adr/0003-keycloak-and-app-access.md)): CATS needs the CATS internal role; SITE staff need the SITE internal or registrar role. The switcher lists only the staff apps the user can use, plus the current app. `hasAccess: false` means the user opened CATS without access, and the app should show an access-denied page (A8).
+App access ([ADR 0003](../../docs/adr/0003-keycloak-and-app-access.md)): CATS needs the CATS internal role; SITE staff need the SITE internal or registrar role. The second row lists the staff apps the user can use, plus the current app, then `additionalApps`. `hasAccess: false` means the user opened CATS without access, and the app should show an access-denied page (A8). `showPlatformNav` is true only for staff of the current app.
 
-| Role (token default) | Sections |
-|---|---|
-| CATS internal (`cats-internal-user`) | Dashboard · All Applications · Manage (People) |
-| + CATS manager (`VITE_CATS_CSSA_MANAGER_ROLE`, no default) | + Manage › Staff |
-| SITE internal (`site-internal-user`) | Dashboard · Search (Text, Map) |
-| SITE registrar (`site-site-registrar`) | Dashboard · Search (Text, Map) · SR Approvals |
-| SITE client (`site-external-user`) | Dashboard · Search (Text, Map) · Folios · Site Details · Cart |
-| SITE public (no role) | Search (Text, Map) |
+Links after the current app, in the proof of concept ([ADR 0004](../../docs/adr/0004-nav-design.md)):
+
+| Role (token default) | Links | `showPlatformNav` |
+|---|---|---|
+| CATS internal (`cats-internal-user`), with or without manager | Manage → `/people` (also current on `/person/*` and `/staff`) | true |
+| SITE internal (`site-internal-user`) | none: the Site Registry tab is the Search home | true |
+| SITE registrar (`site-site-registrar`) | SR Approvals → `/review` | true |
+| SITE client (`site-external-user`) | none | false |
+| SITE public (no role) | none | false |
 
 SITE picks one primary role in this order: client > registrar > internal > public, as it does today.
 
-### `<PlatformHeader>`
+### `<PlatformLayout>` and `<PlatformHeader>`
+
+`PlatformLayout` takes every `PlatformHeader` prop plus `children` (the page) and `mainId` (skip-link target, default `main-content`).
 
 | Prop | |
 |---|---|
 | `currentApp` | the app the header is rendered in |
-| `apps` | `AppLink[]`; with fewer than two, the app name replaces the switcher |
-| `sections` | `NavItem[]`; items with `requiredRoles` are filtered by `userRoles` |
+| `apps` | `AppLink[]` for the second row; the current app is underlined (`aria-current="true"`) |
+| `sections` | `NavItem[]`, the current app's links, shown inline after its tab; items with `requiredRoles` are filtered by `userRoles` |
 | `userRoles` | app-local roles (`internal`, `manager`, `sr`, …) |
-| `activePath` | the router path, used to mark the active section and page |
-| `renderLink` | renders in-app links (router `Link`); app switcher links are always plain `<a>` |
-| `utilities` | right-hand slot: account menu, cart, help |
-| `title`, `logoSrc`, `logoAlt`, `homeHref`, `className` | branding and layout |
+| `programs`, `currentProgram` | `ProgramLink[]` for the rail (`{ id, label, href, iconSrc?, icon? }`); hidden with fewer than two |
+| `activePath` | the router path, used to mark the current page |
+| `renderLink` | renders in-app links (router `Link`); app and program links are always plain `<a>` |
+| `utilities` | right end of the top bar: the design's icon buttons (search, reports, settings, help, app menu), account |
+| `title`, `logoSrc`, `logoAlt`, `homeHref`, `className` | branding |
 
-`NavItem`: `{ id, label, href, children?, requiredRoles?, activeFor?, badge? }`. `activeFor` lists extra path prefixes (for example `/person` for People). `badge` renders after the label (for example a cart count).
+`NavItem`: `{ id, label, href, icon?, children?, requiredRoles?, activeFor?, badge? }`.
+- `activeFor` lists extra path prefixes that count as this link's pages (for example `/person` and `/staff` for Manage). `children` are only used to filter by role and to find the current page; they are not shown.
+- `icon` is shown only in the small-screen menu. `badge` is shown after the label and read as part of the link name.
 
-Active state uses the longest prefix match on path segments. The current page gets `aria-current="page"`. A section whose sub-page is current gets `aria-current="true"`.
+The current page is found by the longest prefix match on path segments, and gets `aria-current="page"`.
+
+`ProgramRail` is exported too, for apps that build their own frame.
 
 ### Styling
 
-Plain CSS with `srs-pnav__*` classes. Colours, spacing and type come from the `@bcgov/design-tokens` CSS variables when the app loads them, with the v3.2.0 values as fallbacks. Below 768 px the section rows collapse into the menu.
+Plain CSS with `srs-pnav*` classes, laid out to the Figma measurements: 54 px top bar, 40 px second row, 60 px rail, 1116 px content slot with 36 px gutters. Colours and type come from the `@bcgov/design-tokens` CSS variables when the app loads them, with the v3.2.0 values as fallbacks. Layout sizes are custom properties (`--srs-pnav-content-width`, `--srs-pnav-gutter`, …) that an app can override. Below 768 px the second row, the rail and the utilities move into the menu. `PlatformIcon` provides 20 px line icons (search, chart, settings, info, grid, home, map, people, …) for the utilities.
 
 ## Develop
 

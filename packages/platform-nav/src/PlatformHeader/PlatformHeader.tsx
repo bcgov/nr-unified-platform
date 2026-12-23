@@ -1,28 +1,34 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { AppId, AppLink, NavItem, RenderLink } from '../types';
-import { AppSwitcher } from './AppSwitcher';
+import type { AppId, AppLink, NavItem, ProgramLink, RenderLink } from '../types';
+import { AppNav } from './AppNav';
 import { MobileMenu } from './MobileMenu';
 import { defaultRenderLink } from './NavLink';
-import { SectionTabs } from './SectionTabs';
-import { filterByRoles } from './navUtils';
+import { filterByRoles, findActive } from './navUtils';
 
 export interface PlatformHeaderProps {
   /** The app this header is rendered in. */
   currentApp: AppId;
-  /** Apps the user can use. With fewer than two, the switcher is replaced by the app name. */
+  /** SRS apps the user can use, shown in the second row (Site Registry | Applications | …). */
   apps: AppLink[];
-  /** The current app's sections. Items with `requiredRoles` are filtered by `userRoles`. */
+  /** The current app's links, shown after its tab in the second row. Filtered by `requiredRoles`. */
   sections: NavItem[];
-  /** The user's roles, as used in `requiredRoles` (for example `['internal', 'manager']`). */
+  /** The user's roles, as used in `requiredRoles` (for example `['internal', 'sr']`). */
   userRoles: string[];
+  /** Program areas for the left rail (and the small-screen menu). Hidden with fewer than two. */
+  programs?: ProgramLink[];
+  currentProgram?: string;
   /**
    * The current path inside the app, as the app's router sees it (`useLocation().pathname`).
    * Defaults to `window.location.pathname`, which is wrong if the app uses a router `basename`.
    */
   activePath?: string;
-  /** Renders in-app links. Defaults to a plain `<a href>`. App switcher links never use it. */
+  /** Renders in-app links. Defaults to a plain `<a href>`. App and program links never use it. */
   renderLink?: RenderLink;
-  /** Right-hand slot of the platform bar: account menu, cart, help, and so on. */
+  /**
+   * Right end of the top bar: the design's search, reports, settings, help and app-menu icons.
+   * Below 768px they move to the end of the menu. Only one copy is shown at a time, but while the
+   * menu is open both are mounted, so keep their state outside (for example in a context).
+   */
   utilities?: ReactNode;
   /** Platform title. */
   title?: string;
@@ -39,14 +45,17 @@ function defaultPath(): string | undefined {
 }
 
 /**
- * Two-tier platform header: platform bar (logo, title, app switcher, utilities) and the
- * current app's section tabs, with a sub-navigation row and a small-screen menu.
+ * Platform header: a top bar (logo, title, utilities) and a second row with the SRS apps and
+ * the current app's links (Site Registry · SR Approvals | Applications | …). Below 768px the
+ * second row and the programs move into a menu.
  */
 export function PlatformHeader({
   currentApp,
   apps,
   sections,
   userRoles,
+  programs = [],
+  currentProgram,
   activePath,
   renderLink = defaultRenderLink,
   utilities,
@@ -62,9 +71,9 @@ export function PlatformHeader({
   const path = activePath ?? defaultPath();
 
   const visibleSections = useMemo(() => filterByRoles(sections, userRoles), [sections, userRoles]);
+  const active = useMemo(() => findActive(visibleSections, path), [visibleSections, path]);
   const current = apps.find((app) => app.id === currentApp);
   const appLabel = current ? current.label : String(currentApp).toUpperCase();
-  const sectionsLabel = `${appLabel} sections`;
 
   const closeMenu = useCallback(() => setMenuOpen(false), []);
 
@@ -83,50 +92,55 @@ export function PlatformHeader({
   return (
     <header className={className ? `srs-pnav ${className}` : 'srs-pnav'} data-app={currentApp}>
       <div className="srs-pnav__bar">
-        <a className="srs-pnav__brand" href={homeHref}>
-          {logoSrc && <img className="srs-pnav__logo" src={logoSrc} alt={logoAlt} />}{' '}
-          <span className="srs-pnav__title">{title}</span>
-        </a>
-        <AppSwitcher apps={apps} currentApp={currentApp} />
-        {apps.length > 1 && (
-          // Small screens hide the switcher (it moves into the menu) but keep the app name.
+        <div className="srs-pnav__inner">
+          <a className="srs-pnav__brand" href={homeHref}>
+            {logoSrc && <img className="srs-pnav__logo" src={logoSrc} alt={logoAlt} />}{' '}
+            <span className="srs-pnav__title">{title}</span>
+          </a>
           <span className="srs-pnav__app-name-mobile" aria-hidden="true">
             {appLabel}
           </span>
-        )}
-        {utilities != null && <div className="srs-pnav__utilities">{utilities}</div>}
-        <button
-          ref={menuButton}
-          type="button"
-          className="srs-pnav__menu-button"
-          aria-expanded={menuOpen}
-          aria-controls={menuId}
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          <span className="srs-pnav__menu-icon" aria-hidden="true" />
-          <span className="srs-pnav__visually-hidden">Menu</span>
-        </button>
+          <div className="srs-pnav__actions">
+            {utilities != null && <div className="srs-pnav__utilities">{utilities}</div>}
+            <button
+              ref={menuButton}
+              type="button"
+              className="srs-pnav__menu-button"
+              aria-expanded={menuOpen}
+              aria-controls={menuId}
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              <span className="srs-pnav__menu-icon" aria-hidden="true" />
+              <span className="srs-pnav__visually-hidden">Menu</span>
+            </button>
+          </div>
+        </div>
       </div>
-      {visibleSections.length > 0 && (
-        <div className="srs-pnav__desktop">
-          <SectionTabs
-            sections={visibleSections}
-            activePath={path}
-            label={sectionsLabel}
-            renderLink={renderLink}
-          />
+      {apps.length > 0 && (
+        <div className="srs-pnav__subheader">
+          <div className="srs-pnav__inner">
+            <AppNav
+              apps={apps}
+              currentApp={currentApp}
+              sections={visibleSections}
+              active={active}
+              renderLink={renderLink}
+            />
+          </div>
         </div>
       )}
       {menuOpen && (
         <MobileMenu
           id={menuId}
+          programs={programs}
+          currentProgram={currentProgram}
           apps={apps}
           currentApp={currentApp}
           sections={visibleSections}
-          activePath={path}
-          label={sectionsLabel}
+          active={active}
           renderLink={renderLink}
           onNavigate={closeMenu}
+          utilities={utilities}
         />
       )}
     </header>

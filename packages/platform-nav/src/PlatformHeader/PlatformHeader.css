@@ -1,27 +1,39 @@
 /*
- * @bcgov/srs-platform-nav — PlatformHeader
- * Uses @bcgov/design-tokens CSS variables when the app loads them, with the
- * token values (v3.2.0) as fallbacks. All classes are prefixed `srs-pnav`.
+ * @bcgov/srs-platform-nav
+ * Layout from the Figma "SRS Platform (New)" header and rail. Values come from
+ * @bcgov/design-tokens (v3.2.0) CSS variables when the app loads them, with the token
+ * values as fallbacks. All classes are prefixed `srs-pnav`.
  */
 
-.srs-pnav {
+.srs-pnav,
+.srs-pnav-rail,
+.srs-pnav-layout {
   --srs-pnav-text: var(--typography-color-primary, #2d2d2d);
   --srs-pnav-text-secondary: var(--typography-color-secondary, #474543);
   --srs-pnav-link: var(--typography-color-link, #255a90);
-  --srs-pnav-brand: var(--surface-color-primary-default, #013366);
-  --srs-pnav-accent: var(--theme-gold-100, #fcba19);
+  --srs-pnav-icon: var(--icons-color-primary, #2d2d2d);
+  --srs-pnav-active: var(--surface-color-background-dark-blue, #053662);
   --srs-pnav-focus: var(--surface-color-border-active, #2e5dd7);
   --srs-pnav-border: var(--surface-color-border-default, #d8d8d8);
   --srs-pnav-bg: var(--surface-color-background-white, #ffffff);
-  --srs-pnav-bg-subtle: var(--surface-color-background-light-gray, #faf9f8);
   --srs-pnav-hover: var(--surface-color-menus-hover, #edebe9);
+  --srs-pnav-font:
+    var(--typography-font-families-bc-sans, 'BC Sans'), 'Noto Sans', Verdana, Arial, sans-serif;
+  /* Figma: 36px side padding, content slot 1116px wide, centred. */
+  --srs-pnav-gutter: 36px;
+  --srs-pnav-content-width: 1116px;
+  --srs-pnav-bar-height: 54px;
+  --srs-pnav-subheader-height: 40px;
+  --srs-pnav-rail-width: 60px;
+}
 
+.srs-pnav {
   position: sticky;
   top: 0;
   z-index: 1000;
   background: var(--srs-pnav-bg);
   color: var(--srs-pnav-text);
-  font-family: inherit;
+  font-family: var(--srs-pnav-font);
   font-size: var(--typography-font-size-body, 1rem);
   line-height: 1.5;
   box-sizing: border-box;
@@ -29,12 +41,17 @@
 
 .srs-pnav *,
 .srs-pnav *::before,
-.srs-pnav *::after {
-  box-sizing: inherit;
+.srs-pnav *::after,
+.srs-pnav-rail *,
+.srs-pnav-rail *::before,
+.srs-pnav-rail *::after {
+  box-sizing: border-box;
 }
 
 .srs-pnav a:focus-visible,
-.srs-pnav button:focus-visible {
+.srs-pnav button:focus-visible,
+.srs-pnav-rail a:focus-visible,
+.srs-pnav-layout__skip:focus-visible {
   outline: 2px solid var(--srs-pnav-focus);
   outline-offset: 2px;
 }
@@ -48,186 +65,342 @@
   list-style: none;
 }
 
-/* ---- Platform bar ---------------------------------------------------- */
-
-.srs-pnav__bar {
+.srs-pnav__inner {
   display: flex;
   align-items: center;
-  gap: var(--layout-margin-medium, 1rem);
-  min-height: 4rem;
-  padding: var(--layout-padding-small, 0.5rem) var(--layout-padding-large, 1.5rem);
+  width: 100%;
+  max-width: var(--srs-pnav-content-width);
+  height: 100%;
+  margin: 0 auto;
+}
+
+/* ---- Top bar (54px) --------------------------------------------------- */
+
+.srs-pnav__bar {
+  height: var(--srs-pnav-bar-height);
+  padding: 0 var(--srs-pnav-gutter);
   border-bottom: var(--layout-border-width-small, 1px) solid var(--srs-pnav-border);
 }
 
+.srs-pnav__bar .srs-pnav__inner {
+  justify-content: space-between;
+  gap: var(--layout-margin-medium, 1rem);
+}
+
 .srs-pnav__brand {
+  flex: 0 1 auto;
   display: flex;
   align-items: center;
   gap: var(--layout-margin-medium, 1rem);
+  min-width: 0;
+  height: 100%;
   color: var(--srs-pnav-text);
   text-decoration: none;
-  min-width: 0;
 }
 
 .srs-pnav__logo {
   display: block;
-  height: 2.5rem;
-  width: auto;
-  padding-right: var(--layout-padding-medium, 1rem);
-  border-right: var(--layout-border-width-small, 1px) solid var(--srs-pnav-border);
+  width: 129px;
+  height: var(--srs-pnav-bar-height);
+  object-fit: contain;
+  object-position: left center;
+}
+
+/* 32px vertical line between the logo and the title. */
+.srs-pnav__logo + .srs-pnav__title::before {
+  content: '';
+  display: inline-block;
+  width: var(--layout-border-width-small, 1px);
+  height: 32px;
+  margin-right: var(--layout-margin-medium, 1rem);
+  vertical-align: middle;
+  background: var(--srs-pnav-border);
 }
 
 .srs-pnav__title {
-  font-size: var(--typography-font-size-h4, 1.5rem);
-  font-weight: var(--typography-font-weights-bold, 700);
-  line-height: 1.2;
+  font: var(--typography-bold-h4, 700 1.5rem/2.25rem 'BC Sans');
+  font-family: var(--srs-pnav-font);
+  color: var(--srs-pnav-text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* App switcher: "SITE | CATS", or the app name when the user has one app. */
-.srs-pnav__apps {
+.srs-pnav__app-name-mobile {
+  display: none;
+}
+
+.srs-pnav__actions {
+  flex: none;
   display: flex;
   align-items: center;
-  margin-left: var(--layout-margin-small, 0.5rem);
-  padding-left: var(--layout-padding-medium, 1rem);
-  border-left: var(--layout-border-width-small, 1px) solid var(--srs-pnav-border);
-}
-
-.srs-pnav__apps--single {
-  font-weight: var(--typography-font-weights-bold, 700);
-  color: var(--srs-pnav-brand);
-}
-
-.srs-pnav__app-item + .srs-pnav__app-item {
-  /* Visual "|" separator; a border so screen readers don't announce it. */
-  margin-left: var(--layout-margin-xsmall, 0.25rem);
-  padding-left: var(--layout-padding-xsmall, 0.25rem);
-  border-left: var(--layout-border-width-small, 1px) solid var(--srs-pnav-border);
-}
-
-.srs-pnav__app {
-  display: inline-block;
-  padding: var(--layout-padding-xsmall, 0.25rem) var(--layout-padding-small, 0.5rem);
-  border-radius: var(--layout-border-radius-medium, 4px);
-  color: var(--srs-pnav-link);
-  text-decoration: none;
-}
-
-.srs-pnav__app:hover {
-  background: var(--srs-pnav-hover);
-  text-decoration: underline;
-}
-
-.srs-pnav__app--current {
-  color: var(--srs-pnav-bg);
-  background: var(--srs-pnav-brand);
-  font-weight: var(--typography-font-weights-bold, 700);
-}
-
-.srs-pnav__app--current:hover {
-  background: var(--surface-color-primary-hover, #1e5189);
+  gap: var(--layout-margin-small, 0.5rem);
+  height: 100%;
+  margin-left: auto;
 }
 
 .srs-pnav__utilities {
   display: flex;
   align-items: center;
   gap: var(--layout-margin-small, 0.5rem);
-  margin-left: auto;
 }
 
-.srs-pnav__app-name-mobile {
-  display: none;
-  font-weight: var(--typography-font-weights-bold, 700);
-  color: var(--srs-pnav-brand);
-  border-left: var(--layout-border-width-small, 1px) solid var(--srs-pnav-border);
+/* Tooltips name icon-only links (program rail) on hover and keyboard focus. */
+.srs-pnav__tooltip {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 8px);
+  z-index: 1;
+  padding: var(--layout-padding-xsmall, 0.25rem) var(--layout-padding-small, 0.5rem);
+  border-radius: var(--layout-border-radius-medium, 4px);
+  background: var(--srs-pnav-text);
+  color: var(--srs-pnav-bg);
+  font: var(--typography-regular-small-body, 400 0.875rem/1.313rem 'BC Sans');
+  font-family: var(--srs-pnav-font);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-50%);
 }
 
-/* ---- Section row and sub-navigation ------------------------------------ */
-
-.srs-pnav__sections,
-.srs-pnav__subnav {
-  padding: 0 var(--layout-padding-large, 1.5rem);
-  border-bottom: var(--layout-border-width-small, 1px) solid var(--srs-pnav-border);
-}
-
-.srs-pnav__subnav {
-  background: var(--srs-pnav-bg-subtle);
-}
-
-.srs-pnav__section-item + .srs-pnav__section-item {
-  border-left: var(--layout-border-width-small, 1px) solid var(--srs-pnav-border);
-}
-
-.srs-pnav__section,
-.srs-pnav__subnav-link {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--layout-margin-xsmall, 0.25rem);
-  padding: var(--layout-padding-small, 0.5rem) var(--layout-padding-medium, 1rem);
-  color: var(--srs-pnav-text);
-  text-decoration: none;
-  border-bottom: var(--layout-border-width-large, 4px) solid transparent;
-}
-
-.srs-pnav__subnav-link {
-  font-size: var(--typography-font-size-small-body, 0.875rem);
-  border-bottom-width: var(--layout-border-width-medium, 2px);
-}
-
-.srs-pnav__section:hover,
-.srs-pnav__subnav-link:hover {
-  background: var(--srs-pnav-hover);
-  color: var(--srs-pnav-link);
-}
-
-.srs-pnav__section--active,
-.srs-pnav__subnav-link--active {
-  color: var(--srs-pnav-link);
-  font-weight: var(--typography-font-weights-bold, 700);
-  border-bottom-color: var(--srs-pnav-accent);
+a:hover > .srs-pnav__tooltip,
+a:focus-visible > .srs-pnav__tooltip {
+  opacity: 1;
+  visibility: visible;
 }
 
 .srs-pnav__badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 1.25rem;
-  height: 1.25rem;
-  padding: 0 0.375rem;
-  border-radius: 999px;
-  background: var(--srs-pnav-brand);
+  min-width: 1.125rem;
+  height: 1.125rem;
+  padding: 0 0.3rem;
+  border-radius: var(--layout-border-radius-circular, 9999px);
+  background: var(--srs-pnav-active);
   color: var(--srs-pnav-bg);
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   font-weight: var(--typography-font-weights-bold, 700);
+  line-height: 1;
 }
 
-/* ---- Mobile menu ----------------------------------------------------- */
+.srs-pnav__icon {
+  display: block;
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+/* ---- Subheader (40px): SRS apps ---------------------------------------- */
+
+.srs-pnav__subheader {
+  height: var(--srs-pnav-subheader-height);
+  padding: 0 var(--srs-pnav-gutter);
+  border-bottom: var(--layout-border-width-small, 1px) solid var(--srs-pnav-border);
+  background: var(--srs-pnav-bg);
+}
+
+.srs-pnav__app-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* 1px x 24px divider between apps. */
+.srs-pnav__app-item + .srs-pnav__app-item {
+  margin-left: var(--layout-margin-small, 0.5rem);
+  padding-left: var(--layout-padding-small, 0.5rem);
+}
+
+.srs-pnav__app-item + .srs-pnav__app-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: var(--layout-border-width-small, 1px);
+  height: 24px;
+  transform: translateY(-50%);
+  background: var(--srs-pnav-border);
+}
+
+.srs-pnav__app {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: var(--layout-padding-small, 0.5rem) var(--layout-padding-medium, 1rem);
+  border-radius: var(--layout-border-radius-medium, 4px);
+  font: var(--typography-regular-small-body, 400 0.875rem/1.313rem 'BC Sans');
+  font-family: var(--srs-pnav-font);
+  color: var(--srs-pnav-text-secondary);
+  text-decoration: none;
+}
+
+.srs-pnav__app:hover {
+  background: var(--srs-pnav-hover);
+  color: var(--srs-pnav-text);
+}
+
+.srs-pnav__app--current {
+  color: var(--srs-pnav-link);
+  text-decoration: underline;
+}
+
+/* The current app's own links, inline after its tab (Site Registry · SR Approvals). */
+.srs-pnav__app-sections {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.srs-pnav__section {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--layout-margin-xsmall, 0.25rem);
+  height: 40px;
+  padding: var(--layout-padding-small, 0.5rem) var(--layout-padding-medium, 1rem);
+  border-radius: var(--layout-border-radius-medium, 4px);
+  font: var(--typography-regular-small-body, 400 0.875rem/1.313rem 'BC Sans');
+  font-family: var(--srs-pnav-font);
+  color: var(--srs-pnav-text);
+  text-decoration: none;
+}
+
+.srs-pnav__section:hover {
+  background: var(--srs-pnav-hover);
+}
+
+.srs-pnav__section--active {
+  color: var(--srs-pnav-link);
+  text-decoration: underline;
+}
+
+/* While a section is the current page, the app tab is no longer the page itself. */
+.srs-pnav__app-item:has(.srs-pnav__section--active) > .srs-pnav__app--current {
+  text-decoration: none;
+}
+
+/* ---- Program rail (60px) ----------------------------------------------- */
+
+.srs-pnav-rail {
+  position: sticky;
+  top: calc(var(--srs-pnav-bar-height) + var(--srs-pnav-subheader-height));
+  width: var(--srs-pnav-rail-width);
+  height: calc(100vh - var(--srs-pnav-bar-height) - var(--srs-pnav-subheader-height));
+  padding-top: 26px;
+  background: var(--srs-pnav-bg);
+  border-right: var(--layout-border-width-small, 1px) solid var(--srs-pnav-border);
+  font-family: var(--srs-pnav-font);
+  z-index: 900;
+}
+
+.srs-pnav-rail__list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.srs-pnav-rail__link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 2px solid transparent;
+  border-radius: 5px;
+  color: var(--srs-pnav-active);
+  text-decoration: none;
+}
+
+.srs-pnav-rail__link:hover {
+  background: var(--srs-pnav-hover);
+}
+
+.srs-pnav-rail__link--current {
+  border-color: var(--srs-pnav-active);
+}
+
+.srs-pnav__program-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+  object-fit: contain;
+}
+
+.srs-pnav__program-initials {
+  font-size: 0.6875rem;
+  font-weight: var(--typography-font-weights-bold, 700);
+  letter-spacing: 0.02em;
+}
+
+/* ---- Layout --------------------------------------------------------- */
+
+.srs-pnav-layout__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+.srs-pnav-layout__body--with-rail {
+  grid-template-columns: var(--srs-pnav-rail-width) minmax(0, 1fr);
+}
+
+.srs-pnav-layout__main {
+  min-width: 0;
+}
+
+.srs-pnav-layout__main:focus {
+  outline: none;
+}
+
+.srs-pnav-layout__skip {
+  position: absolute;
+  left: var(--layout-margin-small, 0.5rem);
+  top: -100px;
+  z-index: 1100;
+  padding: var(--layout-padding-small, 0.5rem) var(--layout-padding-medium, 1rem);
+  background: var(--srs-pnav-bg);
+  color: var(--srs-pnav-link);
+  font-family: var(--srs-pnav-font);
+}
+
+.srs-pnav-layout__skip:focus {
+  top: var(--layout-margin-small, 0.5rem);
+}
+
+/* ---- Menu button and small-screen menu ---------------------------------- */
 
 .srs-pnav__menu-button {
   display: none;
   align-items: center;
   justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  margin-left: auto;
+  width: 40px;
+  height: 40px;
   padding: 0;
-  border: var(--layout-border-width-small, 1px) solid var(--srs-pnav-border);
+  border: 0;
   border-radius: var(--layout-border-radius-medium, 4px);
-  background: var(--srs-pnav-bg);
-  color: var(--srs-pnav-text);
+  background: transparent;
+  color: var(--srs-pnav-icon);
   cursor: pointer;
 }
 
-.srs-pnav__utilities + .srs-pnav__menu-button {
-  margin-left: 0;
+.srs-pnav__menu-button:hover {
+  background: var(--srs-pnav-hover);
 }
 
 .srs-pnav__menu-icon,
 .srs-pnav__menu-icon::before,
 .srs-pnav__menu-icon::after {
   display: block;
-  width: 1.25rem;
+  width: 18px;
   height: 2px;
   background: currentColor;
 }
@@ -267,18 +440,76 @@
 
 .srs-pnav__mobile {
   display: none;
-  max-height: calc(100vh - 4rem);
+  max-height: calc(100vh - var(--srs-pnav-bar-height));
   overflow-y: auto;
-  padding: var(--layout-padding-small, 0.5rem) 0;
+  padding-bottom: var(--layout-padding-small, 0.5rem);
   border-bottom: var(--layout-border-width-small, 1px) solid var(--srs-pnav-border);
   box-shadow: var(--surface-shadow-medium, 0 6px 14px rgba(0, 0, 0, 0.13));
   background: var(--srs-pnav-bg);
 }
 
+.srs-pnav__mobile-programs,
 .srs-pnav__mobile-apps {
-  display: flex;
-  padding: var(--layout-padding-small, 0.5rem) var(--layout-padding-large, 1.5rem);
+  padding: var(--layout-padding-small, 0.5rem) var(--layout-padding-medium, 1rem);
   border-bottom: var(--layout-border-width-small, 1px) solid var(--srs-pnav-border);
+}
+
+/* In the menu, programs and apps stack vertically (no dividers). */
+.srs-pnav__mobile-programs .srs-pnav__list,
+.srs-pnav__mobile-apps .srs-pnav__list {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--layout-margin-xsmall, 0.25rem);
+}
+
+.srs-pnav__mobile-apps .srs-pnav__app-item + .srs-pnav__app-item {
+  margin-left: 0;
+  padding-left: 0;
+}
+
+.srs-pnav__mobile-apps .srs-pnav__app-item + .srs-pnav__app-item::before {
+  display: none;
+}
+
+.srs-pnav__mobile-apps .srs-pnav__app-item {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.srs-pnav__mobile-apps .srs-pnav__app-sections {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.srs-pnav__mobile-apps .srs-pnav__mobile-link {
+  padding-left: calc(var(--layout-padding-medium, 1rem) * 2);
+}
+
+.srs-pnav__mobile-apps .srs-pnav__app {
+  width: 100%;
+  height: 2.75rem;
+  font-size: var(--typography-font-size-body, 1rem);
+}
+
+.srs-pnav__program {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--layout-margin-small, 0.5rem);
+  padding: var(--layout-padding-xsmall, 0.25rem) var(--layout-padding-small, 0.5rem);
+  border: 2px solid transparent;
+  border-radius: 5px;
+  color: var(--srs-pnav-text);
+  text-decoration: none;
+  font-size: var(--typography-font-size-small-body, 0.875rem);
+}
+
+.srs-pnav__program .srs-pnav__program-img {
+  width: 28px;
+  height: 28px;
+}
+
+.srs-pnav__program--current {
+  border-color: var(--srs-pnav-active);
 }
 
 .srs-pnav__mobile-list,
@@ -293,15 +524,10 @@
   align-items: center;
   gap: var(--layout-margin-small, 0.5rem);
   min-height: 2.75rem;
-  padding: var(--layout-padding-small, 0.5rem) var(--layout-padding-large, 1.5rem);
+  padding: var(--layout-padding-small, 0.5rem) var(--layout-padding-medium, 1rem);
   color: var(--srs-pnav-text);
   text-decoration: none;
   border-left: var(--layout-border-width-large, 4px) solid transparent;
-}
-
-.srs-pnav__mobile-link--child {
-  padding-left: calc(var(--layout-padding-large, 1.5rem) * 2);
-  font-size: var(--typography-font-size-small-body, 0.875rem);
 }
 
 .srs-pnav__mobile-link:hover {
@@ -309,37 +535,45 @@
 }
 
 .srs-pnav__mobile-link--active {
-  color: var(--srs-pnav-link);
+  color: var(--srs-pnav-active);
   font-weight: var(--typography-font-weights-bold, 700);
-  border-left-color: var(--srs-pnav-accent);
+  border-left-color: var(--srs-pnav-active);
 }
 
-@media (max-width: 767.98px) {
-  .srs-pnav__bar {
-    padding: var(--layout-padding-small, 0.5rem) var(--layout-padding-medium, 1rem);
-  }
+.srs-pnav__mobile-utilities {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--layout-margin-small, 0.5rem);
+  padding: var(--layout-padding-small, 0.5rem) var(--layout-padding-medium, 1rem);
+}
 
-  .srs-pnav__logo {
-    height: 2rem;
+/* ---- Tablet (768px - 1023px): tighter spacing ------------------------- */
+
+@media (max-width: 1023.98px) {
+  .srs-pnav,
+  .srs-pnav-rail,
+  .srs-pnav-layout {
+    --srs-pnav-gutter: var(--layout-padding-large, 1.5rem);
   }
 
   .srs-pnav__title {
-    font-size: var(--typography-font-size-body, 1rem);
+    font-size: 1.125rem;
+  }
+}
+
+/* ---- Mobile (< 768px): everything in the menu --------------------------- */
+
+@media (max-width: 767.98px) {
+  .srs-pnav,
+  .srs-pnav-rail,
+  .srs-pnav-layout {
+    --srs-pnav-gutter: var(--layout-padding-medium, 1rem);
   }
 
-  .srs-pnav__bar > .srs-pnav__apps:not(.srs-pnav__apps--single),
-  .srs-pnav__desktop {
-    display: none;
-  }
-
-  .srs-pnav__apps,
-  .srs-pnav__app-name-mobile {
-    margin-left: 0;
-    padding-left: var(--layout-padding-small, 0.5rem);
-  }
-
-  .srs-pnav__app-name-mobile {
-    display: inline;
+  .srs-pnav__logo {
+    width: 96px;
+    height: 40px;
   }
 
   /* Visually hidden, but still names the brand link for screen readers. */
@@ -353,9 +587,25 @@
     white-space: nowrap;
   }
 
-  .srs-pnav__logo {
-    padding-right: 0;
-    border-right: 0;
+  .srs-pnav__app-name-mobile {
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    padding-left: var(--layout-padding-medium, 1rem);
+    border-left: var(--layout-border-width-small, 1px) solid var(--srs-pnav-border);
+    color: var(--srs-pnav-text);
+    font-weight: var(--typography-font-weights-bold, 700);
+    white-space: nowrap;
+  }
+
+  .srs-pnav__subheader,
+  .srs-pnav-rail,
+  .srs-pnav__actions > .srs-pnav__utilities {
+    display: none;
+  }
+
+  .srs-pnav-layout__body--with-rail {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .srs-pnav__menu-button {
@@ -382,6 +632,12 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .srs-pnav__tooltip {
+    transition:
+      opacity 0.12s ease,
+      visibility 0.12s ease;
+  }
+
   .srs-pnav__menu-icon::before,
   .srs-pnav__menu-icon::after {
     transition:
