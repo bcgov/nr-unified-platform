@@ -8,7 +8,7 @@ export { ProgramRail } from './PlatformHeader/ProgramRail';
 export { UserMenu, userInitials } from './PlatformHeader/UserMenu';
 export type { PlatformUser, UserMenuProps } from './PlatformHeader/UserMenu';
 export type { ProgramRailProps } from './PlatformHeader/ProgramRail';
-export { filterByRoles, findActive } from './PlatformHeader/navUtils';
+export { filterByRoles, findActive, visibleApps } from './PlatformHeader/navUtils';
 export { PlatformIcon } from './icons';
 export type { PlatformIconName } from './icons';
 export type { AppId, AppLink, LinkRenderProps, NavItem, ProgramLink, RenderLink } from './types';

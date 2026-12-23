@@ -58,12 +58,15 @@ function Playground() {
   const [path, setPath] = useState(initial.path);
   const [roles, setRoles] = useState<string[]>(initial.roles);
   const [loggedIn, setLoggedIn] = useState(true);
+  // Ids of apps and links to hide, as an app would read them from an env var.
+  const [hidden, setHidden] = useState('');
 
   const nav = resolvePlatformNav({
     currentApp: app,
     tokenRoles: roles,
     urls: { cats: '?app=cats&path=/', site: '?app=site&path=/search' },
     roleConfig: { catsManager: 'cats-cssa-manager' },
+    hidden,
     additionalApps: [
       { id: 'billing', label: 'Billing', href: '#billing' },
       { id: 'my-work', label: 'My Work', href: '#my-work' },
@@ -137,6 +140,14 @@ function Playground() {
         <fieldset>
           <legend>Path</legend>
           <input value={path} onChange={(e) => setPath(e.target.value)} />
+        </fieldset>
+        <fieldset>
+          <legend>Hidden (ids)</legend>
+          <input
+            value={hidden}
+            placeholder="billing,my-work"
+            onChange={(e) => setHidden(e.target.value)}
+          />
         </fieldset>
         <fieldset>
           <legend>Session</legend>

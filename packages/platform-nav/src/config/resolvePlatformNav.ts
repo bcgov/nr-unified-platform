@@ -27,6 +27,12 @@ export interface ResolvePlatformNavInput {
   additionalApps?: AppLink[];
   /** Override the subheader labels (defaults: SITE "Site Registry", CATS "Applications"). */
   appLabels?: Partial<Record<PlatformAppId, string>>;
+  /**
+   * Ids of apps and sections to leave out, for example while they are not built yet:
+   * `['billing', 'my-work']`, or the same as a comma-separated string from an env var
+   * (`"billing,my-work"`). The current app is never left out.
+   */
+  hidden?: readonly string[] | string;
 }
 
 export interface ResolvedPlatformNav {
@@ -51,6 +57,12 @@ export interface ResolvedPlatformNav {
 }
 
 /** Subheader labels from the platform design. */
+/** Splits `"a, b"` or `['a', 'b']` into trimmed, non-empty ids. */
+function parseIdList(value: readonly string[] | string | undefined): string[] {
+  const parts = typeof value === 'string' ? value.split(',') : (value ?? []);
+  return parts.map((part) => part.trim()).filter(Boolean);
+}
+
 const APP_LABELS: Record<PlatformAppId, string> = { site: 'Site Registry', cats: 'Applications' };
 /** Display order in the subheader, as in the design: Site Registry | Applications. */
 const APP_ORDER: PlatformAppId[] = ['site', 'cats'];
@@ -82,6 +94,7 @@ export function resolvePlatformNav(input: ResolvePlatformNavInput): ResolvedPlat
     site: siteRoles.includes(SiteRole.INTERNAL) || siteRoles.includes(SiteRole.SR),
   };
 
+  const hidden = new Set(parseIdList(input.hidden));
   const labels = { ...APP_LABELS, ...input.appLabels };
   const apps: AppLink[] = [
     ...APP_ORDER.filter((id) => access[id] || id === input.currentApp).map((id) => ({
@@ -90,11 +103,12 @@ export function resolvePlatformNav(input: ResolvePlatformNavInput): ResolvedPlat
       href: input.urls[id],
     })),
     ...(input.additionalApps ?? []),
-  ];
+  ].filter((app) => app.id === input.currentApp || !hidden.has(app.id));
+  const shown = (items: readonly NavItem[]) => items.filter((item) => !hidden.has(item.id));
 
   if (input.currentApp === 'cats') {
     const primaryRole = access.cats ? CatsRole.INTERNAL : CatsRole.NOT_LOGGED_IN;
-    const sections = access.cats ? filterByRoles([...CATS_SECTIONS], catsRoles) : [];
+    const sections = access.cats ? filterByRoles(shown(CATS_SECTIONS), catsRoles) : [];
     return {
       currentApp: 'cats',
       apps,
@@ -115,7 +129,7 @@ export function resolvePlatformNav(input: ResolvePlatformNavInput): ResolvedPlat
     apps,
     // Proof of concept: platform navigation for SITE staff only; clients and the public keep
     // today's SITE header (ADR 0004).
-    sections: siteStaffNav ? filterByRoles([...SITE_SECTIONS], userRoles) : [],
+    sections: siteStaffNav ? filterByRoles(shown(SITE_SECTIONS), userRoles) : [],
     userRoles,
     primaryRole: sitePrimary,
     // SITE also serves external clients and the public, so everyone may use it.

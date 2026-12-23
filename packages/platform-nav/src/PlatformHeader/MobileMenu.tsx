@@ -45,7 +45,6 @@ export function MobileMenu({
         active={active}
         renderLink={renderLink}
         variant="menu"
-        label="Applications (menu)"
         onNavigate={onNavigate}
       />
       {utilities != null && <div className="srs-pnav__mobile-utilities">{utilities}</div>}

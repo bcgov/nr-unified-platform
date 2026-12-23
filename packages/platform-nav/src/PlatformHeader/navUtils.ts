@@ -1,10 +1,19 @@
-import type { NavItem } from '../types';
+import type { AppId, AppLink, NavItem } from '../types';
 
-/** Keeps the items the user may see. A parent whose children are all hidden is hidden too. */
+/** Drops apps marked `hidden`, except the current app, which is always shown. */
+export function visibleApps(apps: AppLink[], currentApp: AppId): AppLink[] {
+  return apps.filter((app) => !app.hidden || app.id === currentApp);
+}
+
+/**
+ * Keeps the items the user may see: not `hidden`, and allowed for the user's roles. A parent
+ * whose children are all hidden is hidden too.
+ */
 export function filterByRoles(items: NavItem[], userRoles: readonly string[]): NavItem[] {
   const roles = new Set(userRoles);
   const result: NavItem[] = [];
   for (const item of items) {
+    if (item.hidden) continue;
     if (item.requiredRoles && item.requiredRoles.length > 0) {
       if (!item.requiredRoles.some((role) => roles.has(role))) continue;
     }

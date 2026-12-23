@@ -224,6 +224,42 @@ describe('resolvePlatformNav', () => {
     expect(result.apps.map((a) => a.label)).toEqual(['SITE', 'Billing']);
   });
 
+  it('leaves out hidden apps and sections, from a list or an env string', () => {
+    const additionalApps = [
+      { id: 'billing', label: 'Billing', href: '/billing/' },
+      { id: 'my-work', label: 'My Work', href: '/my-work/' },
+    ];
+    const fromList = resolvePlatformNav({
+      currentApp: 'site',
+      tokenRoles: [SITE_SR, CATS_INTERNAL],
+      urls,
+      additionalApps,
+      hidden: ['my-work', 'sr-approvals'],
+    });
+    expect(fromList.apps.map((a) => a.id)).toEqual(['site', 'cats', 'billing']);
+    expect(fromList.sections).toEqual([]);
+
+    const fromEnv = resolvePlatformNav({
+      currentApp: 'site',
+      tokenRoles: [SITE_SR, CATS_INTERNAL],
+      urls,
+      additionalApps,
+      hidden: ' billing , my-work,,',
+    });
+    expect(fromEnv.apps.map((a) => a.id)).toEqual(['site', 'cats']);
+    expect(fromEnv.sections.map((s) => s.label)).toEqual(['SR Approvals']);
+  });
+
+  it('never leaves out the current app', () => {
+    const result = resolvePlatformNav({
+      currentApp: 'cats',
+      tokenRoles: [CATS_INTERNAL, SITE_INTERNAL],
+      urls,
+      hidden: 'cats,site',
+    });
+    expect(result.apps.map((a) => a.id)).toEqual(['cats']);
+  });
+
   it('keeps Manage active on the person and staff pages', () => {
     const [manage] = resolvePlatformNav({
       currentApp: 'cats',

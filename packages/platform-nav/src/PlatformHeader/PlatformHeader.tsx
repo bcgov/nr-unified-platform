@@ -3,7 +3,7 @@ import type { AppId, AppLink, NavItem, ProgramLink, RenderLink } from '../types'
 import { AppNav } from './AppNav';
 import { MobileMenu } from './MobileMenu';
 import { defaultRenderLink } from './NavLink';
-import { filterByRoles, findActive } from './navUtils';
+import { filterByRoles, findActive, visibleApps } from './navUtils';
 
 export interface PlatformHeaderProps {
   /** The app this header is rendered in. */
@@ -76,6 +76,7 @@ export function PlatformHeader({
   const menuButton = useRef<HTMLButtonElement>(null);
   const path = activePath ?? defaultPath();
 
+  const shownApps = useMemo(() => visibleApps(apps, currentApp), [apps, currentApp]);
   const visibleSections = useMemo(() => filterByRoles(sections, userRoles), [sections, userRoles]);
   const active = useMemo(() => findActive(visibleSections, path), [visibleSections, path]);
   const current = apps.find((app) => app.id === currentApp);
@@ -123,11 +124,11 @@ export function PlatformHeader({
           </div>
         </div>
       </div>
-      {apps.length > 0 && (
+      {shownApps.length > 0 && (
         <div className="srs-pnav__subheader">
           <div className="srs-pnav__inner">
             <AppNav
-              apps={apps}
+              apps={shownApps}
               currentApp={currentApp}
               sections={visibleSections}
               active={active}
@@ -141,7 +142,7 @@ export function PlatformHeader({
           id={menuId}
           programs={programs}
           currentProgram={currentProgram}
-          apps={apps}
+          apps={shownApps}
           currentApp={currentApp}
           sections={visibleSections}
           active={active}

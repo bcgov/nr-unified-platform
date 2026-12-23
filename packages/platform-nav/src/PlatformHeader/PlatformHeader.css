@@ -297,13 +297,40 @@ a:focus-visible > .srs-pnav__tooltip {
   height: 20px;
 }
 
-/* ---- Subheader (40px): SRS apps ---------------------------------------- */
+/* ---- Second row (40px): SRS apps, then the current app's links -------------- */
 
 .srs-pnav__subheader {
   height: var(--srs-pnav-subheader-height);
   padding: 0 var(--srs-pnav-gutter);
   border-bottom: var(--layout-border-width-small, 1px) solid var(--srs-pnav-border);
   background: var(--srs-pnav-bg);
+}
+
+.srs-pnav__second-row {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 100%;
+}
+
+/* The current app's links follow the apps, after a divider. */
+.srs-pnav__sections {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-left: var(--layout-margin-small, 0.5rem);
+  padding-left: var(--layout-padding-small, 0.5rem);
+}
+
+.srs-pnav__sections::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: var(--layout-border-width-small, 1px);
+  height: 24px;
+  transform: translateY(-50%);
+  background: var(--srs-pnav-border);
 }
 
 .srs-pnav__app-item {
@@ -382,8 +409,8 @@ a:focus-visible > .srs-pnav__tooltip {
   text-decoration: underline;
 }
 
-/* While a section is the current page, the app tab is no longer the page itself. */
-.srs-pnav__app-item:has(.srs-pnav__section--active) > .srs-pnav__app--current {
+/* While one of its links is the current page, the app tab is no longer the page itself. */
+.srs-pnav__app--section-active {
   text-decoration: none;
 }
 
@@ -563,14 +590,25 @@ a:focus-visible > .srs-pnav__tooltip {
 }
 
 .srs-pnav__mobile-programs,
-.srs-pnav__mobile-apps {
-  padding: var(--layout-padding-small, 0.5rem) var(--layout-padding-medium, 1rem);
+.srs-pnav__mobile-second-row {
   border-bottom: var(--layout-border-width-small, 1px) solid var(--srs-pnav-border);
 }
 
-/* In the menu, programs and apps stack vertically (no dividers). */
+.srs-pnav__mobile-programs,
+.srs-pnav__mobile-apps,
+.srs-pnav__mobile-sections {
+  padding: var(--layout-padding-small, 0.5rem) var(--layout-padding-medium, 1rem);
+}
+
+/* The current app's links, after the apps. */
+.srs-pnav__mobile-sections {
+  border-top: var(--layout-border-width-small, 1px) solid var(--srs-pnav-border);
+}
+
+/* In the menu, programs, apps and links stack vertically (no dividers). */
 .srs-pnav__mobile-programs .srs-pnav__list,
-.srs-pnav__mobile-apps .srs-pnav__list {
+.srs-pnav__mobile-apps .srs-pnav__list,
+.srs-pnav__mobile-sections .srs-pnav__list {
   flex-direction: column;
   align-items: stretch;
   gap: var(--layout-margin-xsmall, 0.25rem);
@@ -583,20 +621,6 @@ a:focus-visible > .srs-pnav__tooltip {
 
 .srs-pnav__mobile-apps .srs-pnav__app-item + .srs-pnav__app-item::before {
   display: none;
-}
-
-.srs-pnav__mobile-apps .srs-pnav__app-item {
-  flex-direction: column;
-  align-items: stretch;
-}
-
-.srs-pnav__mobile-apps .srs-pnav__app-sections {
-  flex-direction: column;
-  align-items: stretch;
-}
-
-.srs-pnav__mobile-apps .srs-pnav__mobile-link {
-  padding-left: calc(var(--layout-padding-medium, 1rem) * 2);
 }
 
 .srs-pnav__mobile-apps .srs-pnav__app {
@@ -667,7 +691,7 @@ a:focus-visible > .srs-pnav__tooltip {
   border-top: var(--layout-border-width-small, 1px) solid var(--srs-pnav-border);
 }
 
-.srs-pnav__mobile-apps + .srs-pnav__mobile-account {
+.srs-pnav__mobile-second-row + .srs-pnav__mobile-account {
   border-top: 0;
 }
 

@@ -9,6 +9,8 @@ export interface AppLink {
   label: string;
   /** Absolute URL or root-relative path of the app's entry page. */
   href: string;
+  /** Not shown, for example while the app is not built yet. The current app is always shown. */
+  hidden?: boolean;
 }
 
 /** A program area in the left rail (for example SRS). Always a full page load. */
@@ -24,8 +26,8 @@ export interface ProgramLink {
 }
 
 /**
- * A link to a section of the current app, shown in the second header row straight after
- * the current app's tab (for example Site Registry · SR Approvals).
+ * A link to a section of the current app, shown in the second header row after the apps
+ * (for example SR Approvals in Site Registry).
  */
 export interface NavItem {
   id: string;
@@ -42,6 +44,8 @@ export interface NavItem {
   activeFor?: string[];
   /** Optional count or marker, such as the number of items in the cart. */
   badge?: ReactNode;
+  /** Not shown, for example while the page is not built yet. */
+  hidden?: boolean;
 }
 
 /** Props passed to `renderLink`. Spread them onto your router's link component. */

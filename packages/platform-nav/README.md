@@ -3,7 +3,7 @@
 The unified platform navigation for the SRS applications **CATS** and **SITE** (SRS-1828), built from the Figma "SRS Platform (New)" design ([ADR 0004](../../docs/adr/0004-nav-design.md)):
 
 - a **top bar** with the logo, the "Environmental Protection Platform" title, a utilities slot and the user's avatar with a Log in / Log out menu;
-- a **second row** with the SRS apps and, inline after the current app, that app's own links: `Site Registry · SR Approvals | Applications | Billing | My Work`;
+- a **second row** with the SRS apps, then the current app's own links, which change with the app and the user's roles: `Site Registry | Applications | Billing | My Work | SR Approvals`;
 - a **program rail** on the left (SRS, …);
 - a small-screen menu that holds all of it below 768 px.
 
@@ -101,12 +101,13 @@ Pass `activePath` from the router (`useLocation().pathname`). The default, `wind
 | `roleConfig` | token role names from the app's env; blank values fall back to the defaults |
 | `additionalApps` | more SRS apps for the second row (for example Billing, My Work) |
 | `appLabels` | override the app labels (defaults: "Site Registry", "Applications") |
+| `hidden` | ids of apps and sections to leave out while they are not built, as an array or a comma-separated env string (`"billing,my-work"`); the current app is never left out |
 
 Returns `{ apps, sections, userRoles, primaryRole, hasAccess, access, showPlatformNav }`.
 
 App access ([ADR 0003](../../docs/adr/0003-keycloak-and-app-access.md)): CATS needs the CATS internal role; SITE staff need the SITE internal or registrar role. The second row lists the staff apps the user can use, plus the current app, then `additionalApps`. `hasAccess: false` means the user opened CATS without access, and the app should show an access-denied page (A8). `showPlatformNav` is true only for staff of the current app.
 
-Links after the current app, in the proof of concept ([ADR 0004](../../docs/adr/0004-nav-design.md)):
+Links after the apps, in the proof of concept ([ADR 0004](../../docs/adr/0004-nav-design.md)):
 
 | Role (token default) | Links | `showPlatformNav` |
 |---|---|---|
@@ -126,7 +127,7 @@ SITE picks one primary role in this order: client > registrar > internal > publi
 |---|---|
 | `currentApp` | the app the header is rendered in |
 | `apps` | `AppLink[]` for the second row; the current app is underlined (`aria-current="true"`) |
-| `sections` | `NavItem[]`, the current app's links, shown inline after its tab; items with `requiredRoles` are filtered by `userRoles` |
+| `sections` | `NavItem[]`, the current app's links, shown after the apps in their own navigation ("Site Registry sections"); items with `requiredRoles` are filtered by `userRoles` |
 | `userRoles` | app-local roles (`internal`, `manager`, `sr`, …) |
 | `programs`, `currentProgram` | `ProgramLink[]` for the rail (`{ id, label, href, iconSrc?, icon? }`); hidden with fewer than two |
 | `activePath` | the router path, used to mark the current page |
@@ -135,7 +136,8 @@ SITE picks one primary role in this order: client > registrar > internal > publi
 | `account` | right of the utilities, usually `<UserMenu>`; below 768 px it moves to the end of the menu |
 | `title`, `logoSrc`, `logoAlt`, `homeHref`, `className` | branding |
 
-`NavItem`: `{ id, label, href, icon?, children?, requiredRoles?, activeFor?, badge? }`.
+`NavItem`: `{ id, label, href, icon?, children?, requiredRoles?, activeFor?, badge?, hidden? }`. `AppLink`: `{ id, label, href, hidden? }`.
+- `hidden: true` leaves an app or link out, for example while it is not built yet. The current app is always shown.
 - `activeFor` lists extra path prefixes that count as this link's pages (for example `/person` and `/staff` for Manage). `children` are only used to filter by role and to find the current page; they are not shown.
 - `icon` is shown only in the small-screen menu. `badge` is shown after the label and read as part of the link name.
 
