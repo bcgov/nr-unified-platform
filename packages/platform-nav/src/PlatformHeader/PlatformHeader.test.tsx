@@ -35,7 +35,12 @@ function renderHeader(props: Partial<PlatformHeaderProps> = {}) {
 }
 
 const appsNav = () => screen.getByRole('navigation', { name: 'Applications' });
-const sectionsNav = (name = 'Sections') => screen.getByRole('navigation', { name });
+/** Link labels in the Applications navigation, in reading order. */
+const linkLabels = () =>
+  within(appsNav())
+    .getAllByRole('link')
+    .map((link) => link.textContent);
+const menuAppsNav = () => screen.getByRole('navigation', { name: 'Applications (menu)' });
 
 /** CATS Manage as resolvePlatformNav returns it in SITE: another app's link, with its full URL. */
 const catsManage: NavItem = {
@@ -64,33 +69,32 @@ describe('PlatformHeader', () => {
       expect(cats).not.toHaveAttribute('aria-current');
     });
 
-    it('shows the apps, then the current app links in their own navigation', () => {
-      const { container } = renderHeader();
-      const labels = within(appsNav())
-        .getAllByRole('link')
-        .map((link) => link.textContent);
-      expect(labels).toEqual(['Site Registry', 'Applications', 'Billing']);
-      const approvals = within(sectionsNav()).getByRole('link', { name: 'SR Approvals' });
+    it("shows each app's links right after its tab, in the app's list item", () => {
+      renderHeader();
+      expect(linkLabels()).toEqual(['Site Registry', 'SR Approvals', 'Applications', 'Billing']);
+      const approvals = within(appsNav()).getByRole('link', { name: 'SR Approvals' });
       expect(approvals).toHaveAttribute('href', '/review');
-      const order = Array.from(container.querySelectorAll('.srs-pnav__subheader a')).map(
-        (link) => link.textContent,
-      );
-      expect(order).toEqual(['Site Registry', 'Applications', 'Billing', 'SR Approvals']);
+      const siteItem = within(appsNav()).getByRole('link', { name: 'Site Registry' }).closest('li');
+      expect(siteItem).toContainElement(approvals);
     });
 
     it("shows other apps' links too, as plain links that are never current", () => {
       const renderLink = vi.fn<RenderLink>((_item, props) => <a {...props} data-router="" />);
-      const { container } = renderHeader({
-        sections: [...siteSections, catsManage],
+      renderHeader({
+        sections: [catsManage, ...siteSections],
         // Manage also counts for /person, but only the current app's links can be current.
         activePath: '/person/42',
         renderLink,
       });
-      const order = Array.from(container.querySelectorAll('.srs-pnav__subheader a')).map(
-        (link) => link.textContent,
-      );
-      expect(order).toEqual(['Site Registry', 'Applications', 'Billing', 'SR Approvals', 'Manage']);
-      const manage = within(sectionsNav()).getByRole('link', { name: 'Manage' });
+      // Grouped under their own app, whatever order they come in.
+      expect(linkLabels()).toEqual([
+        'Site Registry',
+        'SR Approvals',
+        'Applications',
+        'Manage',
+        'Billing',
+      ]);
+      const manage = within(appsNav()).getByRole('link', { name: 'Manage' });
       expect(manage).toHaveAttribute('href', 'https://epp.example/cats/people');
       expect(manage).not.toHaveAttribute('aria-current');
       expect(manage).not.toHaveAttribute('data-router');
@@ -107,9 +111,22 @@ describe('PlatformHeader', () => {
         userRoles: ['internal'],
         activePath: '/people',
       });
-      const links = within(sectionsNav()).getAllByRole('link');
-      expect(links.map((link) => link.textContent)).toEqual(['SR Approvals', 'Manage']);
-      expect(links[1]).toHaveAttribute('aria-current', 'page');
+      expect(linkLabels()).toEqual([
+        'Site Registry',
+        'SR Approvals',
+        'Applications',
+        'Manage',
+        'Billing',
+      ]);
+      expect(within(appsNav()).getByRole('link', { name: 'Manage' })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+    });
+
+    it('leaves out links of an app that is not shown', () => {
+      renderHeader({ apps: [bothApps[0]], sections: [...siteSections, catsManage] });
+      expect(linkLabels()).toEqual(['Site Registry', 'SR Approvals']);
     });
 
     it('leaves out hidden apps and links, but never the current app', () => {
@@ -117,11 +134,7 @@ describe('PlatformHeader', () => {
         apps: [{ ...bothApps[0], hidden: true }, bothApps[1], { ...bothApps[2], hidden: true }],
         sections: [{ ...siteSections[0], hidden: true }],
       });
-      const labels = within(appsNav())
-        .getAllByRole('link')
-        .map((link) => link.textContent);
-      expect(labels).toEqual(['Site Registry', 'Applications']);
-      expect(screen.queryByRole('navigation', { name: 'Sections' })).toBeNull();
+      expect(linkLabels()).toEqual(['Site Registry', 'Applications']);
     });
 
     it('shows not-implemented apps and links by default', () => {
@@ -130,7 +143,7 @@ describe('PlatformHeader', () => {
         sections: [{ ...siteSections[0], notImplemented: true }],
       });
       expect(within(appsNav()).getByRole('link', { name: 'Billing' })).toBeInTheDocument();
-      expect(within(sectionsNav()).getByRole('link', { name: 'SR Approvals' })).toBeInTheDocument();
+      expect(within(appsNav()).getByRole('link', { name: 'SR Approvals' })).toBeInTheDocument();
     });
 
     it('hides not-implemented items with showNotImplemented off, but never the current app', () => {
@@ -143,18 +156,12 @@ describe('PlatformHeader', () => {
         sections: [{ ...siteSections[0], notImplemented: true }, catsManage],
         showNotImplemented: false,
       });
-      const labels = within(appsNav())
-        .getAllByRole('link')
-        .map((link) => link.textContent);
-      expect(labels).toEqual(['Site Registry', 'Applications']);
-      expect(screen.queryByRole('link', { name: 'SR Approvals' })).toBeNull();
-      expect(within(sectionsNav()).getByRole('link', { name: 'Manage' })).toBeInTheDocument();
+      expect(linkLabels()).toEqual(['Site Registry', 'Applications', 'Manage']);
     });
 
     it('hides links the user lacks the role for', () => {
       renderHeader({ userRoles: ['internal'] });
       expect(screen.queryByRole('link', { name: 'SR Approvals' })).toBeNull();
-      expect(screen.queryByRole('navigation', { name: 'Sections' })).toBeNull();
     });
 
     it('marks the current page, including the pages a link stands for', () => {
@@ -164,7 +171,7 @@ describe('PlatformHeader', () => {
         userRoles: ['internal'],
         activePath: '/person/42',
       });
-      const manage = within(sectionsNav()).getByRole('link', {
+      const manage = within(appsNav()).getByRole('link', {
         name: 'Manage',
       });
       expect(manage).toHaveAttribute('href', '/people');
@@ -178,7 +185,7 @@ describe('PlatformHeader', () => {
 
     it('marks no link on the app home page', () => {
       renderHeader({ activePath: '/search' });
-      expect(within(sectionsNav()).getByRole('link', { name: 'SR Approvals' })).not.toHaveAttribute(
+      expect(within(appsNav()).getByRole('link', { name: 'SR Approvals' })).not.toHaveAttribute(
         'aria-current',
       );
       expect(within(appsNav()).getByRole('link', { name: 'Site Registry' })).not.toHaveClass(
@@ -205,7 +212,7 @@ describe('PlatformHeader', () => {
       renderHeader({ renderLink });
       expect(renderLink).toHaveBeenCalledTimes(1);
       expect(renderLink.mock.calls[0][0].id).toBe('sr-approvals');
-      expect(within(sectionsNav()).getByRole('link', { name: 'SR Approvals' })).toHaveAttribute(
+      expect(within(appsNav()).getByRole('link', { name: 'SR Approvals' })).toHaveAttribute(
         'data-router',
       );
       expect(within(appsNav()).getByRole('link', { name: 'Applications' })).not.toHaveAttribute(
@@ -215,9 +222,7 @@ describe('PlatformHeader', () => {
 
     it('reads a badge as part of the link name', () => {
       renderHeader({ sections: [{ ...siteSections[0], badge: 3 }] });
-      expect(
-        within(sectionsNav()).getByRole('link', { name: 'SR Approvals 3' }),
-      ).toBeInTheDocument();
+      expect(within(appsNav()).getByRole('link', { name: 'SR Approvals 3' })).toBeInTheDocument();
     });
   });
 
@@ -236,7 +241,7 @@ describe('PlatformHeader', () => {
   });
 
   describe('mobile menu', () => {
-    it('opens with programs, apps and the current app links, and closes again', async () => {
+    it('opens with programs, and the apps with their links, and closes again', async () => {
       const user = userEvent.setup();
       renderHeader({ programs, currentProgram: 'srs', activePath: '/review' });
       const button = screen.getByRole('button', { name: 'Menu' });
@@ -246,9 +251,7 @@ describe('PlatformHeader', () => {
       expect(button).toHaveAttribute('aria-expanded', 'true');
       const menu = screen.getByRole('navigation', { name: 'Applications (menu)' });
       expect(menu.closest('[id]')).toHaveAttribute('id', button.getAttribute('aria-controls'));
-      const menuSections = sectionsNav('Sections (menu)');
-      expect(menuSections.closest('[id]')).toBe(menu.closest('[id]'));
-      const approvals = within(menuSections).getByRole('link', { name: 'SR Approvals' });
+      const approvals = within(menu).getByRole('link', { name: 'SR Approvals' });
       expect(approvals).toHaveAttribute('aria-current', 'page');
       expect(approvals).toHaveClass('srs-pnav__mobile-link--active');
       expect(within(menu).getByRole('link', { name: 'Site Registry' })).toHaveAttribute(
@@ -299,7 +302,7 @@ describe('PlatformHeader', () => {
       renderHeader({ renderLink });
       await user.click(screen.getByRole('button', { name: 'Menu' }));
       await user.click(
-        within(sectionsNav('Sections (menu)')).getByRole('link', {
+        within(menuAppsNav()).getByRole('link', {
           name: 'SR Approvals',
         }),
       );
@@ -318,9 +321,9 @@ describe('PlatformHeader', () => {
       screen.getByRole('button', { name: 'Account' }),
       screen.getByRole('button', { name: 'Menu' }),
       within(appsNav()).getByRole('link', { name: 'Site Registry' }),
+      within(appsNav()).getByRole('link', { name: 'SR Approvals' }),
       within(appsNav()).getByRole('link', { name: 'Applications' }),
       within(appsNav()).getByRole('link', { name: 'Billing' }),
-      within(sectionsNav()).getByRole('link', { name: 'SR Approvals' }),
     ];
     for (const element of order) {
       await user.tab();

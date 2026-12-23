@@ -297,7 +297,7 @@ a:focus-visible > .srs-pnav__tooltip {
   height: 20px;
 }
 
-/* ---- Second row (40px): SRS apps, then every app's links --------------------- */
+/* ---- Second row (40px): each SRS app, followed by its own links ------------- */
 
 .srs-pnav__subheader {
   height: var(--srs-pnav-subheader-height);
@@ -306,31 +306,11 @@ a:focus-visible > .srs-pnav__tooltip {
   background: var(--srs-pnav-bg);
 }
 
-.srs-pnav__second-row {
+.srs-pnav__apps {
   display: flex;
   align-items: center;
   min-width: 0;
   height: 100%;
-}
-
-/* Every app's links follow the apps, after a divider. */
-.srs-pnav__sections {
-  position: relative;
-  display: flex;
-  align-items: center;
-  margin-left: var(--layout-margin-small, 0.5rem);
-  padding-left: var(--layout-padding-small, 0.5rem);
-}
-
-.srs-pnav__sections::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: var(--layout-border-width-small, 1px);
-  height: 24px;
-  transform: translateY(-50%);
-  background: var(--srs-pnav-border);
 }
 
 .srs-pnav__app-item {
@@ -339,13 +319,16 @@ a:focus-visible > .srs-pnav__tooltip {
   align-items: center;
 }
 
-/* 1px x 24px divider between apps. */
-.srs-pnav__app-item + .srs-pnav__app-item {
+/* 1px x 24px divider between apps, and between an app's tab and its links. */
+.srs-pnav__app-item + .srs-pnav__app-item,
+.srs-pnav__apps .srs-pnav__app-sections {
+  position: relative;
   margin-left: var(--layout-margin-small, 0.5rem);
   padding-left: var(--layout-padding-small, 0.5rem);
 }
 
-.srs-pnav__app-item + .srs-pnav__app-item::before {
+.srs-pnav__app-item + .srs-pnav__app-item::before,
+.srs-pnav__apps .srs-pnav__app-sections::before {
   content: '';
   position: absolute;
   left: 0;
@@ -378,7 +361,7 @@ a:focus-visible > .srs-pnav__tooltip {
   text-decoration: underline;
 }
 
-/* The apps' links, inline after the apps (SR Approvals | Manage). */
+/* An app's links, right after its tab (Site Registry · SR Approvals), before the next divider. */
 .srs-pnav__app-sections {
   display: flex;
   align-items: center;
@@ -594,28 +577,31 @@ a:focus-visible > .srs-pnav__tooltip {
 }
 
 .srs-pnav__mobile-programs,
-.srs-pnav__mobile-second-row {
+.srs-pnav__mobile-apps {
   border-bottom: var(--layout-border-width-small, 1px) solid var(--srs-pnav-border);
 }
 
 .srs-pnav__mobile-programs,
-.srs-pnav__mobile-apps,
-.srs-pnav__mobile-sections {
+.srs-pnav__mobile-apps {
   padding: var(--layout-padding-small, 0.5rem) var(--layout-padding-medium, 1rem);
-}
-
-/* The apps' links, after the apps. */
-.srs-pnav__mobile-sections {
-  border-top: var(--layout-border-width-small, 1px) solid var(--srs-pnav-border);
 }
 
 /* In the menu, programs, apps and links stack vertically (no dividers). */
 .srs-pnav__mobile-programs .srs-pnav__list,
-.srs-pnav__mobile-apps .srs-pnav__list,
-.srs-pnav__mobile-sections .srs-pnav__list {
+.srs-pnav__mobile-apps .srs-pnav__list {
   flex-direction: column;
   align-items: stretch;
   gap: var(--layout-margin-xsmall, 0.25rem);
+}
+
+.srs-pnav__mobile-apps .srs-pnav__app-item {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+/* In the menu, an app's links are indented under its tab. */
+.srs-pnav__mobile-apps .srs-pnav__app-sections {
+  padding-left: var(--layout-padding-medium, 1rem);
 }
 
 .srs-pnav__mobile-apps .srs-pnav__app-item + .srs-pnav__app-item {
@@ -695,7 +681,7 @@ a:focus-visible > .srs-pnav__tooltip {
   border-top: var(--layout-border-width-small, 1px) solid var(--srs-pnav-border);
 }
 
-.srs-pnav__mobile-second-row + .srs-pnav__mobile-account {
+.srs-pnav__mobile-apps + .srs-pnav__mobile-account {
   border-top: 0;
 }
 

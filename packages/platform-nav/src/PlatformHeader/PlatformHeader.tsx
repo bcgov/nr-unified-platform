@@ -17,8 +17,8 @@ export interface PlatformHeaderProps {
   /** SRS apps the user can use, shown in the second row (Site Registry | Applications | …). */
   apps: AppLink[];
   /**
-   * App links, shown after the apps in the second row and in the menu, whichever app is current
-   * (`resolvePlatformNav().sections` gives every app's links). The current app's links go through
+   * App links, each shown right after its own app's tab (in the menu, under it), whichever app
+   * is current (`resolvePlatformNav().sections` gives every app's links). The current app's links go through
    * `renderLink` and are filtered by `requiredRoles`; links with another `app` are plain links.
    */
   sections: NavItem[];
@@ -65,8 +65,8 @@ function defaultPath(): string | undefined {
 }
 
 /**
- * Platform header: a top bar (logo, title, utilities) and a second row with the SRS apps and
- * then the apps' links (Site Registry | Applications | … ‖ SR Approvals | Manage). Below 768px the
+ * Platform header: a top bar (logo, title, utilities) and a second row with each SRS app
+ * followed by its links (Site Registry | SR Approvals | Applications | Manage | Billing | …). Below 768px the
  * second row and the programs move into a menu.
  */
 export function PlatformHeader({

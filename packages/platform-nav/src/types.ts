@@ -28,8 +28,8 @@ export interface ProgramLink {
 }
 
 /**
- * A link to a section of an app, shown in the second header row after the apps (for example
- * SR Approvals in Site Registry). Links of every app are shown, whichever app is current.
+ * A link to a section of an app, shown in the second header row right after that app's tab (for
+ * example SR Approvals after Site Registry). Links of every app are shown, whichever app is current.
  */
 export interface NavItem {
   id: string;
