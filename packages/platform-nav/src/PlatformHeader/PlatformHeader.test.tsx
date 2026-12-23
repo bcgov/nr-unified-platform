@@ -239,3 +239,24 @@ describe('PlatformHeader', () => {
     });
   });
 });
+
+describe('mobile active state', () => {
+  it('marks the current page in the menu with the block modifier class', async () => {
+    const user = userEvent.setup();
+    render(
+      <PlatformHeader
+        currentApp="cats"
+        apps={bothApps}
+        sections={catsSections}
+        userRoles={['manager']}
+        activePath="/staff"
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: 'Menu' }));
+    const menu = screen.getByRole('navigation', { name: 'CATS sections (menu)' });
+    const staff = within(menu).getByRole('link', { name: 'Staff' });
+    expect(staff).toHaveAttribute('aria-current', 'page');
+    expect(staff).toHaveClass('srs-pnav__mobile-link--active');
+    expect(staff.className).not.toMatch(/--child--active/);
+  });
+});

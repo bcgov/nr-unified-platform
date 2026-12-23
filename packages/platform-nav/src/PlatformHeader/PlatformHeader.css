@@ -99,10 +99,11 @@
   color: var(--srs-pnav-brand);
 }
 
-.srs-pnav__app-item + .srs-pnav__app-item::before {
-  content: '|';
-  color: var(--srs-pnav-border);
-  padding: 0 var(--layout-padding-xsmall, 0.25rem);
+.srs-pnav__app-item + .srs-pnav__app-item {
+  /* Visual "|" separator; a border so screen readers don't announce it. */
+  margin-left: var(--layout-margin-xsmall, 0.25rem);
+  padding-left: var(--layout-padding-xsmall, 0.25rem);
+  border-left: var(--layout-border-width-small, 1px) solid var(--srs-pnav-border);
 }
 
 .srs-pnav__app {
@@ -133,6 +134,13 @@
   align-items: center;
   gap: var(--layout-margin-small, 0.5rem);
   margin-left: auto;
+}
+
+.srs-pnav__app-name-mobile {
+  display: none;
+  font-weight: var(--typography-font-weights-bold, 700);
+  color: var(--srs-pnav-brand);
+  border-left: var(--layout-border-width-small, 1px) solid var(--srs-pnav-border);
 }
 
 /* ---- Section row and sub-navigation ------------------------------------ */
@@ -324,8 +332,30 @@
     display: none;
   }
 
-  .srs-pnav__apps--single {
-    display: none;
+  .srs-pnav__apps,
+  .srs-pnav__app-name-mobile {
+    margin-left: 0;
+    padding-left: var(--layout-padding-small, 0.5rem);
+  }
+
+  .srs-pnav__app-name-mobile {
+    display: inline;
+  }
+
+  /* Visually hidden, but still names the brand link for screen readers. */
+  .srs-pnav__title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .srs-pnav__logo {
+    padding-right: 0;
+    border-right: 0;
   }
 
   .srs-pnav__menu-button {

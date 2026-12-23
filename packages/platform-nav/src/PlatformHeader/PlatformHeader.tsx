@@ -88,6 +88,12 @@ export function PlatformHeader({
           <span className="srs-pnav__title">{title}</span>
         </a>
         <AppSwitcher apps={apps} currentApp={currentApp} />
+        {apps.length > 1 && (
+          // Small screens hide the switcher (it moves into the menu) but keep the app name.
+          <span className="srs-pnav__app-name-mobile" aria-hidden="true">
+            {appLabel}
+          </span>
+        )}
         {utilities != null && <div className="srs-pnav__utilities">{utilities}</div>}
         <button
           ref={menuButton}

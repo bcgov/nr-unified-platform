@@ -18,7 +18,8 @@ interface NavLinkProps {
 export function NavLink({ item, current, className, renderLink, onNavigate }: NavLinkProps) {
   const props: LinkRenderProps = {
     href: item.href,
-    className: current ? `${className} ${className}--active` : className,
+    // The first class is the BEM block for the active modifier: `a b` → `a b a--active`.
+    className: current ? `${className} ${className.split(' ')[0]}--active` : className,
     children: (
       <>
         <span className="srs-pnav__label">{item.label}</span>
