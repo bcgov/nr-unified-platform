@@ -12,6 +12,7 @@ Short records of the decisions behind SRS-1828 (unified navigation for CATS and 
 | [0002](0002-target-urls-and-routing.md) | Target URLs and routing | Proposed |
 | [0003](0003-keycloak-and-app-access.md) | Keycloak realm, roles and app access | Proposed |
 | [0004](0004-nav-design.md) | Navigation design | Proposed |
+| [0005](0005-styling-strategy.md) | Styling strategy and the platform theme package | Proposed |
 
 ## Template
 
