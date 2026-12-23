@@ -24,5 +24,5 @@ CATS (`nr-epd-digital-services/cats-frontend`, Vite 6) and SITE (`nr-site-regist
 |---|---|---|
 | Does the bcgov org allow publishing to GitHub Packages, or must we use npmjs.com (`@bcgov` scope)? | Platform team / bcgov org admins | |
 | Which token do the CATS and SITE GitHub workflows and OpenShift builds use to read the package? | Dev leads (CATS, SITE) | |
-| Who are the CODEOWNERS for this repo? | PO / dev leads | |
+| Who are the CODEOWNERS for this repo? | PO / dev leads | `@bcgov/epd-team-ada` |
 | Do we want Storybook published (e.g. GitHub Pages) for design review? | PO / designer | |
