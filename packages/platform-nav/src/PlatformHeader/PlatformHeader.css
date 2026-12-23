@@ -308,29 +308,18 @@ a:focus-visible > .srs-pnav__tooltip {
 
 .srs-pnav__second-row {
   display: flex;
+  flex: 1 1 auto;
   align-items: center;
+  gap: var(--layout-margin-medium, 1rem);
   min-width: 0;
   height: 100%;
 }
 
-/* The current app's links follow the apps, after a divider. */
+/* The current app's links sit at the right end of the row. */
 .srs-pnav__sections {
-  position: relative;
   display: flex;
   align-items: center;
-  margin-left: var(--layout-margin-small, 0.5rem);
-  padding-left: var(--layout-padding-small, 0.5rem);
-}
-
-.srs-pnav__sections::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: var(--layout-border-width-small, 1px);
-  height: 24px;
-  transform: translateY(-50%);
-  background: var(--srs-pnav-border);
+  margin-left: auto;
 }
 
 .srs-pnav__app-item {

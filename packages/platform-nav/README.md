@@ -3,7 +3,7 @@
 The unified platform navigation for the SRS applications **CATS** and **SITE** (SRS-1828), built from the Figma "SRS Platform (New)" design ([ADR 0004](../../docs/adr/0004-nav-design.md)):
 
 - a **top bar** with the logo, the "Environmental Protection Platform" title, a utilities slot and the user's avatar with a Log in / Log out menu;
-- a **second row** with the SRS apps, then the current app's own links, which change with the app and the user's roles: `Site Registry | Applications | Billing | My Work | SR Approvals`;
+- a **second row** with the SRS apps on the left and the current app's own links at the right end, which change with the app and the user's roles: `Site Registry | Applications | Billing | My Work | SR Approvals`;
 - a **program rail** on the left (SRS, …);
 - a small-screen menu that holds all of it below 768 px.
 
