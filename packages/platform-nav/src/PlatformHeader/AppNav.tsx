@@ -15,7 +15,7 @@ interface AppNavProps {
 
 /**
  * The second header row: the SRS apps (Site Registry | Applications | …), then the current
- * app's own links at the right end, which change with the app and the user's roles:
+ * app's own links, which change with the app and the user's roles:
  * "Site Registry | Applications | Billing ‖ SR Approvals".
  * App links are plain `<a href>` (full page load); the current app's links go through
  * `renderLink`. Apps and links are two landmarks, so screen readers can tell them apart.
