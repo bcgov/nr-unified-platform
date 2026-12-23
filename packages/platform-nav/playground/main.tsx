@@ -68,11 +68,6 @@ function Playground() {
     urls: { cats: '?app=cats&path=/', site: '?app=site&path=/search' },
     roleConfig: { catsManager: 'cats-cssa-manager' },
     hidden,
-    additionalApps: [
-      // Not built yet: hidden unless "Show not implemented" is on.
-      { id: 'billing', label: 'Billing', href: '#billing', notImplemented: true },
-      { id: 'my-work', label: 'My Work', href: '#my-work', notImplemented: true },
-    ],
   });
 
   // Stand-in for a router link: updates state instead of loading a page.

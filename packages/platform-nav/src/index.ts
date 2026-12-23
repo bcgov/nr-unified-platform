@@ -20,6 +20,7 @@ export type { AppId, AppLink, LinkRenderProps, NavItem, ProgramLink, RenderLink 
 
 export { resolvePlatformNav } from './config/resolvePlatformNav';
 export type {
+  PlaceholderAppId,
   PlatformAppId,
   ResolvePlatformNavInput,
   ResolvedPlatformNav,

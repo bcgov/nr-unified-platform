@@ -193,7 +193,8 @@ describe('resolvePlatformNav', () => {
       urls,
       roleConfig,
     });
-    expect(result.apps.map((a) => a.id)).toEqual(c.apps);
+    // Real apps only; the Billing and My Work placeholders are covered below.
+    expect(result.apps.filter((a) => !a.notImplemented).map((a) => a.id)).toEqual(c.apps);
     expect(result.sections.map((s) => s.label)).toEqual(c.sections);
     expect(result.userRoles).toEqual(c.userRoles);
     expect(result.primaryRole).toBe(c.primaryRole);
@@ -210,6 +211,20 @@ describe('resolvePlatformNav', () => {
     expect(result.apps).toEqual([
       { id: 'site', label: 'Site Registry', href: urls.site },
       { id: 'cats', label: 'Applications', href: urls.cats },
+      { id: 'billing', label: 'Billing', href: '#', notImplemented: true },
+      { id: 'my-work', label: 'My Work', href: '#', notImplemented: true },
+    ]);
+  });
+
+  it('enables a placeholder app once its URL is configured', () => {
+    const result = resolvePlatformNav({
+      currentApp: 'site',
+      tokenRoles: [SITE_INTERNAL],
+      urls: { ...urls, myWork: ' https://epp.example/my-work/ ', billing: '' },
+    });
+    expect(result.apps.slice(1)).toEqual([
+      { id: 'billing', label: 'Billing', href: '#', notImplemented: true },
+      { id: 'my-work', label: 'My Work', href: 'https://epp.example/my-work/' },
     ]);
   });
 
@@ -219,9 +234,18 @@ describe('resolvePlatformNav', () => {
       tokenRoles: [SITE_INTERNAL],
       urls,
       appLabels: { site: 'SITE' },
-      additionalApps: [{ id: 'billing', label: 'Billing', href: '/billing/' }],
+      additionalApps: [
+        { id: 'billing', label: 'Invoices', href: '/billing/' },
+        { id: 'reports', label: 'Reports', href: '/reports/' },
+      ],
     });
-    expect(result.apps.map((a) => a.label)).toEqual(['SITE', 'Billing']);
+    // An additional app with a placeholder id replaces the placeholder in place.
+    expect(result.apps).toEqual([
+      { id: 'site', label: 'SITE', href: urls.site },
+      { id: 'billing', label: 'Invoices', href: '/billing/' },
+      { id: 'my-work', label: 'My Work', href: '#', notImplemented: true },
+      { id: 'reports', label: 'Reports', href: '/reports/' },
+    ]);
   });
 
   it('leaves out hidden apps and sections, from a list or an env string', () => {
@@ -255,7 +279,7 @@ describe('resolvePlatformNav', () => {
       currentApp: 'cats',
       tokenRoles: [CATS_INTERNAL, SITE_INTERNAL],
       urls,
-      hidden: 'cats,site',
+      hidden: 'cats,site,billing,my-work',
     });
     expect(result.apps.map((a) => a.id)).toEqual(['cats']);
   });

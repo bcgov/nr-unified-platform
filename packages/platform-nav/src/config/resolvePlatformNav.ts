@@ -19,14 +19,20 @@ export interface ResolvePlatformNavInput {
   tokenRoles: unknown;
   /** The token's `profile.identity_provider` (for example `idir`, `bceid`). */
   identityProvider?: string;
-  /** Entry URLs of both apps, from each app's runtime config. Never hard-coded. */
-  urls: { cats: string; site: string };
+  /**
+   * Entry URLs from each app's runtime config. Never hard-coded. Billing and My Work are
+   * placeholders: without a URL they are marked `notImplemented` (hidden by default).
+   */
+  urls: { cats: string; site: string; billing?: string; myWork?: string };
   /** The app's role-name env values. Blank values fall back to the defaults. */
   roleConfig?: Partial<PlatformRoleConfig>;
-  /** Other SRS apps for the subheader (for example Billing, My Work), shown after SITE and CATS. */
+  /**
+   * Other SRS apps, shown after the built-in ones. An app with the id of a built-in app
+   * (`billing`, `my-work`) replaces it.
+   */
   additionalApps?: AppLink[];
-  /** Override the subheader labels (defaults: SITE "Site Registry", CATS "Applications"). */
-  appLabels?: Partial<Record<PlatformAppId, string>>;
+  /** Override the app labels (defaults: "Site Registry", "Applications", "Billing", "My Work"). */
+  appLabels?: Partial<Record<PlatformAppId | PlaceholderAppId, string>>;
   /**
    * Ids of apps and sections to leave out, for example while they are not built yet:
    * `['billing', 'my-work']`, or the same as a comma-separated string from an env var
@@ -63,7 +69,21 @@ function parseIdList(value: readonly string[] | string | undefined): string[] {
   return parts.map((part) => part.trim()).filter(Boolean);
 }
 
-const APP_LABELS: Record<PlatformAppId, string> = { site: 'Site Registry', cats: 'Applications' };
+/** SRS apps from the design that are not built yet. */
+export type PlaceholderAppId = 'billing' | 'my-work';
+
+const APP_LABELS: Record<PlatformAppId | PlaceholderAppId, string> = {
+  site: 'Site Registry',
+  cats: 'Applications',
+  billing: 'Billing',
+  'my-work': 'My Work',
+};
+
+/** Placeholder apps, after SITE and CATS, with the `urls` key that enables each one. */
+const PLACEHOLDER_APPS: { id: PlaceholderAppId; urlKey: 'billing' | 'myWork' }[] = [
+  { id: 'billing', urlKey: 'billing' },
+  { id: 'my-work', urlKey: 'myWork' },
+];
 /** Display order in the subheader, as in the design: Site Registry | Applications. */
 const APP_ORDER: PlatformAppId[] = ['site', 'cats'];
 
@@ -96,13 +116,24 @@ export function resolvePlatformNav(input: ResolvePlatformNavInput): ResolvedPlat
 
   const hidden = new Set(parseIdList(input.hidden));
   const labels = { ...APP_LABELS, ...input.appLabels };
+  const additional = input.additionalApps ?? [];
+  const placeholders: AppLink[] = PLACEHOLDER_APPS.map(({ id, urlKey }) => {
+    const replacement = additional.find((app) => app.id === id);
+    if (replacement) return replacement;
+    const url = input.urls[urlKey]?.trim();
+    // Without a URL the app is not built yet: hidden unless the header's showNotImplemented is on.
+    return url
+      ? { id, label: labels[id], href: url }
+      : { id, label: labels[id], href: '#', notImplemented: true };
+  });
   const apps: AppLink[] = [
     ...APP_ORDER.filter((id) => access[id] || id === input.currentApp).map((id) => ({
       id,
       label: labels[id],
       href: input.urls[id],
     })),
-    ...(input.additionalApps ?? []),
+    ...placeholders,
+    ...additional.filter((app) => !PLACEHOLDER_APPS.some(({ id }) => id === app.id)),
   ].filter((app) => app.id === input.currentApp || !hidden.has(app.id));
   const shown = (items: readonly NavItem[]) => items.filter((item) => !hidden.has(item.id));
 

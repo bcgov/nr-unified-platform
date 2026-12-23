@@ -97,10 +97,10 @@ Pass `activePath` from the router (`useLocation().pathname`). The default, `wind
 | `currentApp` | `'cats'` or `'site'` |
 | `tokenRoles` | the token's `profile.role` claim (array, string or missing) |
 | `identityProvider` | `profile.identity_provider`; `bceid` marks a CATS external user |
-| `urls` | `{ cats, site }` entry URLs from runtime config; never hard-coded |
+| `urls` | `{ cats, site, billing?, myWork? }` entry URLs from runtime config; never hard-coded. Billing and My Work are built-in placeholders: without a URL they are `notImplemented` (hidden unless the header's `showNotImplemented` is on); with one they show as normal apps |
 | `roleConfig` | token role names from the app's env; blank values fall back to the defaults |
-| `additionalApps` | more SRS apps for the second row (for example Billing, My Work) |
-| `appLabels` | override the app labels (defaults: "Site Registry", "Applications") |
+| `additionalApps` | more SRS apps, after the built-in ones; one with id `billing` or `my-work` replaces that placeholder |
+| `appLabels` | override the app labels (defaults: "Site Registry", "Applications", "Billing", "My Work") |
 | `hidden` | ids of apps and sections to leave out while they are not built, as an array or a comma-separated env string (`"billing,my-work"`); the current app is never left out |
 
 Returns `{ apps, sections, userRoles, primaryRole, hasAccess, access, showPlatformNav }`.

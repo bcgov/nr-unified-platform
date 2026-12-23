@@ -42,6 +42,6 @@ Styling uses `@bcgov/design-tokens` 3.2.0 CSS variables (for example `--typograp
 | Should the CATS app tab (Applications) open the applications list (`/applications`) instead of today's `/` (People search)? Without that, the list is not linked from the navigation. | PO / CATS team | |
 | Search with the Map/List toggle as the Site Registry home: does it replace `/search` and `/map`, and which URL is the home (A4)? | PO / SITE team | |
 | Full names, URLs and icon images (SRS.png, IPM.png, ORI.png, HAZ.png) for the rail programs. Who decides who can see each? | PO / designer | |
-| Are "Billing" and "My Work" real apps? Which URLs, and who builds them? | PO | |
+| Are "Billing" and "My Work" real apps? Which URLs, and who builds them? (The package has them as placeholders, hidden until a URL is configured.) | PO | |
 | What do the top-bar utilities (search, reports, settings, help, app menu) do in each app? | PO / designer | |
 | Should the 1116 px content slot also apply to page content, or only to the header? | Designer | |
