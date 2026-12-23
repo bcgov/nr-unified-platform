@@ -11,17 +11,13 @@ Every item is a real `<a href>`, so middle-click, "open in new tab" and deep lin
 
 ## Install
 
-The package is published to GitHub Packages ([ADR 0001](../../docs/adr/0001-package-home-and-registry.md)). Add this line to the app's `.npmrc`, and provide a token with `read:packages`:
-
-```
-@bcgov:registry=https://npm.pkg.github.com
-```
+The package is published to npmjs.com as a public package ([ADR 0001](../../docs/adr/0001-package-home-and-registry.md)), so apps need no `.npmrc` change or token:
 
 ```sh
 npm install @bcgov/srs-platform-nav
 ```
 
-> **Registry conflict (open, see ADR 0001).** That `.npmrc` line sends every `@bcgov` package to GitHub Packages, including `@bcgov/design-tokens` and `@bcgov/bc-sans`, which both apps install from npmjs.org. Until the registry question is settled, check that those installs still work before adding the line to an app.
+> Not published yet: the first release waits for publish rights in the bcgov npm organisation (ADR 0001).
 
 Peer dependencies: `react` and `react-dom` ^18, and optionally `@bcgov/design-tokens` ^3.2.0 (both apps already have 3.2.0). Load the token CSS once, before the package's stylesheet:
 
