@@ -20,9 +20,12 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-          registry-url: https://npm.pkg.github.com
-          scope: '@bcgov'
+      # Install from the public registry: @bcgov/design-tokens and @bcgov/bc-sans live on
+      # npmjs.org, so the @bcgov scope must not be routed to GitHub Packages here.
       - run: npm ci
+      # Publishing goes to GitHub Packages through publishConfig.registry; only the token is
+      # needed. npm expands ${NODE_AUTH_TOKEN} when it reads the file.
+      - run: echo '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' >> ~/.npmrc
       - name: Version PR or publish
         uses: changesets/action@v1
         with:

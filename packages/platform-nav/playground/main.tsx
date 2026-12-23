@@ -1,3 +1,5 @@
+// The B.C. Design System tokens, as the apps load them; the package CSS reads these variables.
+import '@bcgov/design-tokens/css/variables.css';
 import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {

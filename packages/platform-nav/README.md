@@ -21,7 +21,16 @@ The package is published to GitHub Packages ([ADR 0001](../../docs/adr/0001-pack
 npm install @bcgov/srs-platform-nav
 ```
 
-Peer dependencies: `react` and `react-dom` ^18. The output is ES2019 ESM + CJS with no `import.meta`, so it works in both Vite (CATS) and CRA 5 (SITE).
+> **Registry conflict (open, see ADR 0001).** That `.npmrc` line sends every `@bcgov` package to GitHub Packages, including `@bcgov/design-tokens` and `@bcgov/bc-sans`, which both apps install from npmjs.org. Until the registry question is settled, check that those installs still work before adding the line to an app.
+
+Peer dependencies: `react` and `react-dom` ^18, and optionally `@bcgov/design-tokens` ^3.2.0 (both apps already have 3.2.0). Load the token CSS once, before the package's stylesheet:
+
+```ts
+import '@bcgov/design-tokens/css/variables.css';
+import '@bcgov/srs-platform-nav/style.css';
+```
+
+Without the tokens the stylesheet falls back to the 3.2.0 values, so it looks the same; with them, token updates flow into the navigation. The output is ES2019 ESM + CJS with no `import.meta`, so it works in both Vite (CATS) and CRA 5 (SITE).
 
 ## Use
 
