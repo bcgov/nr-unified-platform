@@ -6,8 +6,8 @@
     "packages/*"
   ],
   "engines": {
-    "node": ">=20.0.0",
-    "npm": ">=10.0.0"
+    "node": "^22.22.2 || >=24.15.0",
+    "npm": ">=10.9.0"
   },
   "scripts": {
     "build": "npm run build --workspaces",
@@ -20,7 +20,7 @@
     "release": "npm run build && changeset publish"
   },
   "devDependencies": {
-    "@changesets/cli": "^2.31.1",
-    "prettier": "^3.6.2"
+    "@changesets/cli": "^3.2.0",
+    "prettier": "^3.10.3"
   }
 }

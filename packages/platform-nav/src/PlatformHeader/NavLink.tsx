@@ -23,7 +23,13 @@ export function NavLink({ item, current, className, renderLink, onNavigate }: Na
     children: (
       <>
         <span className="srs-pnav__label">{item.label}</span>
-        {item.badge != null && <span className="srs-pnav__badge">{item.badge}</span>}
+        {/* The space keeps the accessible name readable ("Cart 3", not "Cart3"). */}
+        {item.badge != null && (
+          <>
+            {' '}
+            <span className="srs-pnav__badge">{item.badge}</span>
+          </>
+        )}
       </>
     ),
   };

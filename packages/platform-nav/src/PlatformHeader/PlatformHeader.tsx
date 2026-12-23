@@ -84,7 +84,7 @@ export function PlatformHeader({
     <header className={className ? `srs-pnav ${className}` : 'srs-pnav'} data-app={currentApp}>
       <div className="srs-pnav__bar">
         <a className="srs-pnav__brand" href={homeHref}>
-          {logoSrc && <img className="srs-pnav__logo" src={logoSrc} alt={logoAlt} />}
+          {logoSrc && <img className="srs-pnav__logo" src={logoSrc} alt={logoAlt} />}{' '}
           <span className="srs-pnav__title">{title}</span>
         </a>
         <AppSwitcher apps={apps} currentApp={currentApp} />

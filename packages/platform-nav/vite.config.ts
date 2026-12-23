@@ -8,7 +8,7 @@ import dts from 'vite-plugin-dts';
 export default defineConfig({
   plugins: [
     react(),
-    dts({ tsconfigPath: './tsconfig.build.json', rollupTypes: true }),
+    dts({ tsconfigPath: './tsconfig.build.json', bundleTypes: true }),
   ],
   build: {
     target: 'es2019',

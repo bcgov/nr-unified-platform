@@ -42,7 +42,9 @@ const sectionsNav = () => screen.getByRole('navigation', { name: 'CATS sections'
 describe('PlatformHeader', () => {
   it('shows the platform title and logo, linked to home', () => {
     renderHeader({ homeHref: '/home' });
-    const brand = screen.getByRole('link', { name: /Environmental Protection Platform/ });
+    const brand = screen.getByRole('link', {
+      name: 'Government of British Columbia Environmental Protection Platform',
+    });
     expect(brand).toHaveAttribute('href', '/home');
     expect(within(brand).getByRole('img')).toHaveAttribute('alt', 'Government of British Columbia');
   });
