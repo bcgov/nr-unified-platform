@@ -5,6 +5,8 @@ export type { PlatformHeaderProps } from './PlatformHeader/PlatformHeader';
 export { PlatformLayout } from './PlatformHeader/PlatformLayout';
 export type { PlatformLayoutProps } from './PlatformHeader/PlatformLayout';
 export { ProgramRail } from './PlatformHeader/ProgramRail';
+export { UserMenu, userInitials } from './PlatformHeader/UserMenu';
+export type { PlatformUser, UserMenuProps } from './PlatformHeader/UserMenu';
 export type { ProgramRailProps } from './PlatformHeader/ProgramRail';
 export { filterByRoles, findActive } from './PlatformHeader/navUtils';
 export { PlatformIcon } from './icons';

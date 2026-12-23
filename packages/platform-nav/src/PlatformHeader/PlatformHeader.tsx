@@ -30,6 +30,11 @@ export interface PlatformHeaderProps {
    * menu is open both are mounted, so keep their state outside (for example in a context).
    */
   utilities?: ReactNode;
+  /**
+   * Right of the utilities: the user's avatar and Log in / Log out menu (`<UserMenu>`).
+   * Unlike the utilities, it stays in the top bar on small screens.
+   */
+  account?: ReactNode;
   /** Platform title. */
   title?: string;
   /** Logo image URL. The apps already ship the BC logo; pass its URL here. */
@@ -59,6 +64,7 @@ export function PlatformHeader({
   activePath,
   renderLink = defaultRenderLink,
   utilities,
+  account,
   title = 'Environmental Protection Platform',
   logoSrc,
   logoAlt = 'Government of British Columbia',
@@ -102,6 +108,7 @@ export function PlatformHeader({
           </span>
           <div className="srs-pnav__actions">
             {utilities != null && <div className="srs-pnav__utilities">{utilities}</div>}
+            {account != null && <div className="srs-pnav__account">{account}</div>}
             <button
               ref={menuButton}
               type="button"

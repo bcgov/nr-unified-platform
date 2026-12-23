@@ -7,6 +7,7 @@ import {
   type PlatformAppId,
   type ProgramLink,
   type RenderLink,
+  UserMenu,
 } from '../src';
 
 // Placeholder programs: only SRS's full name is known; the others use their Figma codes.
@@ -56,6 +57,7 @@ function Playground() {
   const [app, setApp] = useState<PlatformAppId>(initial.app);
   const [path, setPath] = useState(initial.path);
   const [roles, setRoles] = useState<string[]>(initial.roles);
+  const [loggedIn, setLoggedIn] = useState(true);
 
   const nav = resolvePlatformNav({
     currentApp: app,
@@ -102,6 +104,13 @@ function Playground() {
           <PlatformIcon name={icon} />
         </button>
       ))}
+      account={
+        <UserMenu
+          user={loggedIn ? { name: 'Jane Doe', email: 'jane.doe@example.com' } : null}
+          onLogin={() => setLoggedIn(true)}
+          onLogout={() => setLoggedIn(false)}
+        />
+      }
     >
       <div className="controls">
         <fieldset>
@@ -128,6 +137,17 @@ function Playground() {
         <fieldset>
           <legend>Path</legend>
           <input value={path} onChange={(e) => setPath(e.target.value)} />
+        </fieldset>
+        <fieldset>
+          <legend>Session</legend>
+          <label>
+            <input
+              type="checkbox"
+              checked={loggedIn}
+              onChange={(e) => setLoggedIn(e.target.checked)}
+            />{' '}
+            Logged in
+          </label>
         </fieldset>
       </div>
       <div className="page">

@@ -145,6 +145,111 @@
   gap: var(--layout-margin-small, 0.5rem);
 }
 
+/* ---- Account: avatar with Log in / Log out ------------------------------ */
+
+.srs-pnav__account {
+  display: flex;
+  align-items: center;
+  margin-left: var(--layout-margin-small, 0.5rem);
+}
+
+.srs-pnav-user {
+  position: relative;
+}
+
+.srs-pnav-user__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--layout-border-radius-medium, 4px);
+  background: transparent;
+  cursor: pointer;
+}
+
+.srs-pnav-user__button:hover {
+  background: var(--srs-pnav-hover);
+}
+
+.srs-pnav-user__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--srs-pnav-active);
+  color: var(--srs-pnav-bg);
+  font: var(--typography-bold-small-body, 700 0.875rem/1 'BC Sans');
+  font-family: var(--srs-pnav-font);
+  letter-spacing: 0.02em;
+}
+
+.srs-pnav-user__avatar--anonymous {
+  background: var(--srs-pnav-hover);
+  color: var(--srs-pnav-text);
+}
+
+.srs-pnav-user__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.srs-pnav-user__panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 1100;
+  min-width: 220px;
+  padding: var(--layout-padding-xsmall, 0.25rem) 0;
+  border: var(--layout-border-width-small, 1px) solid var(--srs-pnav-border);
+  border-radius: var(--layout-border-radius-medium, 4px);
+  background: var(--srs-pnav-bg);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.12);
+  font: var(--typography-regular-small-body, 400 0.875rem/1.313rem 'BC Sans');
+  font-family: var(--srs-pnav-font);
+}
+
+.srs-pnav-user__identity {
+  display: flex;
+  flex-direction: column;
+  padding: var(--layout-padding-small, 0.5rem) var(--layout-padding-medium, 1rem);
+  border-bottom: var(--layout-border-width-small, 1px) solid var(--srs-pnav-border);
+}
+
+.srs-pnav-user__name {
+  color: var(--srs-pnav-text);
+  font-weight: var(--typography-font-weights-bold, 700);
+}
+
+.srs-pnav-user__email {
+  color: var(--srs-pnav-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.srs-pnav-user__action {
+  display: block;
+  width: 100%;
+  padding: var(--layout-padding-small, 0.5rem) var(--layout-padding-medium, 1rem);
+  border: 0;
+  background: transparent;
+  color: var(--srs-pnav-link);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.srs-pnav-user__action:hover {
+  background: var(--srs-pnav-hover);
+  text-decoration: underline;
+}
+
 /* Tooltips name icon-only links (program rail) on hover and keyboard focus. */
 .srs-pnav__tooltip {
   position: absolute;

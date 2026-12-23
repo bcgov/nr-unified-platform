@@ -2,7 +2,7 @@
 
 The unified platform navigation for the SRS applications **CATS** and **SITE** (SRS-1828), built from the Figma "SRS Platform (New)" design ([ADR 0004](../../docs/adr/0004-nav-design.md)):
 
-- a **top bar** with the logo, the "Environmental Protection Platform" title and a utilities slot;
+- a **top bar** with the logo, the "Environmental Protection Platform" title, a utilities slot and the user's avatar with a Log in / Log out menu;
 - a **second row** with the SRS apps and, inline after the current app, that app's own links: `Site Registry · SR Approvals | Applications | Billing | My Work`;
 - a **program rail** on the left (SRS, …);
 - a small-screen menu that holds all of it below 768 px.
@@ -29,7 +29,12 @@ Import the stylesheet once and wrap the app's routes in `PlatformLayout` (header
 
 ```tsx
 import '@bcgov/srs-platform-nav/style.css';
-import { PlatformLayout, resolvePlatformNav, type RenderLink } from '@bcgov/srs-platform-nav';
+import {
+  PlatformLayout,
+  UserMenu,
+  resolvePlatformNav,
+  type RenderLink,
+} from '@bcgov/srs-platform-nav';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from 'react-oidc-context';
 import logo from '../../images/logos/logo-banner.png';
@@ -37,7 +42,8 @@ import logo from '../../images/logos/logo-banner.png';
 const renderLink: RenderLink = (item, { href, ...props }) => <Link to={item.href} {...props} />;
 
 export function AppFrame({ children }: { children: React.ReactNode }) {
-  const { user } = useAuth();
+  const auth = useAuth();
+  const { user } = auth;
   const { pathname } = useLocation();
   const env = (window as any)._env_ ?? {};
 
@@ -65,7 +71,14 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
       activePath={pathname}
       renderLink={renderLink}
       logoSrc={logo}
-      utilities={<UserAccount />}
+      utilities={<HelpButton />}
+      account={
+        <UserMenu
+          user={auth.user ? { name: String(auth.user.profile.name), email: auth.user.profile.email } : null}
+          onLogin={() => auth.signinRedirect()}
+          onLogout={() => auth.signoutRedirect()}
+        />
+      }
     >
       {children}
     </PlatformLayout>
@@ -118,7 +131,8 @@ SITE picks one primary role in this order: client > registrar > internal > publi
 | `programs`, `currentProgram` | `ProgramLink[]` for the rail (`{ id, label, href, iconSrc?, icon? }`); hidden with fewer than two |
 | `activePath` | the router path, used to mark the current page |
 | `renderLink` | renders in-app links (router `Link`); app and program links are always plain `<a>` |
-| `utilities` | right end of the top bar: the design's icon buttons (search, reports, settings, help, app menu), account |
+| `utilities` | the design's icon buttons (search, reports, settings, help, app menu); below 768 px they move into the menu |
+| `account` | right of the utilities, usually `<UserMenu>`; stays in the top bar on small screens |
 | `title`, `logoSrc`, `logoAlt`, `homeHref`, `className` | branding |
 
 `NavItem`: `{ id, label, href, icon?, children?, requiredRoles?, activeFor?, badge? }`.
@@ -128,6 +142,18 @@ SITE picks one primary role in this order: client > registrar > internal > publi
 The current page is found by the longest prefix match on path segments, and gets `aria-current="page"`.
 
 `ProgramRail` is exported too, for apps that build their own frame.
+
+### `<UserMenu>`
+
+The user's avatar with a Log in / Log out menu, for the `account` slot.
+
+| Prop | |
+|---|---|
+| `user` | `{ name, email?, avatarSrc? }`, or nothing when logged out. Shows the photo, else initials ("Doe, Jane ENV:EX" → JD), else a person icon |
+| `onLogin`, `onLogout` | start the login or logout, for example `auth.signinRedirect()` |
+| `loginLabel`, `logoutLabel` | default "Log in" and "Log out" |
+
+It is a disclosure button (`aria-expanded`), not an ARIA menu. The panel shows the name and email, then the action. Escape (focus goes back to the avatar) or a click outside closes it.
 
 ### Styling
 
