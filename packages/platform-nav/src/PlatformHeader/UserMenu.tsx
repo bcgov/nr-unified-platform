@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useContext, useEffect, useId, useRef, useState } from 'react';
+import { MenuPlacementContext } from './menuContext';
 
 export interface PlatformUser {
   /** Display name from the token (`name` or `display_name`). */
@@ -38,10 +39,41 @@ export function userInitials(name: string): string {
   return (firstInitial + lastInitial).toUpperCase();
 }
 
+function Avatar({ user }: { user?: PlatformUser | null }) {
+  return (
+    <span
+      className={
+        user ? 'srs-pnav-user__avatar' : 'srs-pnav-user__avatar srs-pnav-user__avatar--anonymous'
+      }
+      aria-hidden="true"
+    >
+      {user?.avatarSrc ? (
+        <img className="srs-pnav-user__img" src={user.avatarSrc} alt="" />
+      ) : user ? (
+        userInitials(user.name)
+      ) : (
+        <svg
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+        >
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
+        </svg>
+      )}
+    </span>
+  );
+}
+
 /**
  * The logged-in user's avatar with a Log in / Log out menu, for the header's `account` slot.
  * It is a disclosure (button + panel), not an ARIA menu: Tab moves through the panel and
- * Escape or a click outside closes it.
+ * Escape or a click outside closes it. Inside the header's small-screen menu it shows the same
+ * items inline instead: avatar, name and email, then Log in or Log out.
  */
 export function UserMenu({
   user,
@@ -54,6 +86,7 @@ export function UserMenu({
   const panelId = useId();
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  const { inMenu, closeMenu } = useContext(MenuPlacementContext);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -76,8 +109,36 @@ export function UserMenu({
 
   const act = (action?: () => void) => {
     setOpen(false);
+    closeMenu?.();
     action?.();
   };
+
+  const actionButton = (
+    <button
+      type="button"
+      className="srs-pnav-user__action"
+      onClick={() => act(user ? onLogout : onLogin)}
+    >
+      {user ? logoutLabel : loginLabel}
+    </button>
+  );
+
+  if (inMenu) {
+    return (
+      <div className="srs-pnav-user srs-pnav-user--menu" role="group" aria-label="Account">
+        {user && (
+          <div className="srs-pnav-user__identity">
+            <Avatar user={user} />
+            <span className="srs-pnav-user__identity-text">
+              <span className="srs-pnav-user__name">{user.name}</span>
+              {user.email && <span className="srs-pnav-user__email">{user.email}</span>}
+            </span>
+          </div>
+        )}
+        {actionButton}
+      </div>
+    );
+  }
 
   return (
     <div ref={root} className="srs-pnav-user">
@@ -90,33 +151,7 @@ export function UserMenu({
         aria-label={user ? `Account: ${user.name}` : 'Account: not logged in'}
         onClick={() => setOpen((value) => !value)}
       >
-        <span
-          className={
-            user
-              ? 'srs-pnav-user__avatar'
-              : 'srs-pnav-user__avatar srs-pnav-user__avatar--anonymous'
-          }
-          aria-hidden="true"
-        >
-          {user?.avatarSrc ? (
-            <img className="srs-pnav-user__img" src={user.avatarSrc} alt="" />
-          ) : user ? (
-            userInitials(user.name)
-          ) : (
-            <svg
-              viewBox="0 0 24 24"
-              width="20"
-              height="20"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.75"
-              strokeLinecap="round"
-            >
-              <circle cx="12" cy="8" r="4" />
-              <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
-            </svg>
-          )}
-        </span>
+        <Avatar user={user} />
       </button>
       {open && (
         <div id={panelId} className="srs-pnav-user__panel">
@@ -126,13 +161,7 @@ export function UserMenu({
               {user.email && <span className="srs-pnav-user__email">{user.email}</span>}
             </div>
           )}
-          <button
-            type="button"
-            className="srs-pnav-user__action"
-            onClick={() => act(user ? onLogout : onLogin)}
-          >
-            {user ? logoutLabel : loginLabel}
-          </button>
+          {actionButton}
         </div>
       )}
     </div>

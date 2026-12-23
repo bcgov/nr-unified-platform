@@ -32,7 +32,7 @@ export interface PlatformHeaderProps {
   utilities?: ReactNode;
   /**
    * Right of the utilities: the user's avatar and Log in / Log out menu (`<UserMenu>`).
-   * Unlike the utilities, it stays in the top bar on small screens.
+   * Below 768px it moves to the end of the menu, where `UserMenu` shows its items inline.
    */
   account?: ReactNode;
   /** Platform title. */
@@ -148,6 +148,7 @@ export function PlatformHeader({
           renderLink={renderLink}
           onNavigate={closeMenu}
           utilities={utilities}
+          account={account}
         />
       )}
     </header>

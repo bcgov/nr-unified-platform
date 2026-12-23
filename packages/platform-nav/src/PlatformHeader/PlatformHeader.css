@@ -662,6 +662,32 @@ a:focus-visible > .srs-pnav__tooltip {
   padding: var(--layout-padding-small, 0.5rem) var(--layout-padding-medium, 1rem);
 }
 
+/* Account at the end of the menu: avatar, name and email, then Log in / Log out. */
+.srs-pnav__mobile-account {
+  border-top: var(--layout-border-width-small, 1px) solid var(--srs-pnav-border);
+}
+
+.srs-pnav__mobile-apps + .srs-pnav__mobile-account {
+  border-top: 0;
+}
+
+.srs-pnav-user--menu .srs-pnav-user__identity {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--layout-margin-medium, 0.75rem);
+  border-bottom: 0;
+}
+
+.srs-pnav-user__identity-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.srs-pnav-user--menu .srs-pnav-user__action {
+  min-height: 2.75rem;
+}
+
 /* ---- Tablet (768px - 1023px): tighter spacing ------------------------- */
 
 @media (max-width: 1023.98px) {
@@ -714,7 +740,8 @@ a:focus-visible > .srs-pnav__tooltip {
 
   .srs-pnav__subheader,
   .srs-pnav-rail,
-  .srs-pnav__actions > .srs-pnav__utilities {
+  .srs-pnav__actions > .srs-pnav__utilities,
+  .srs-pnav__actions > .srs-pnav__account {
     display: none;
   }
 

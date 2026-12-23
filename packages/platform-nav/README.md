@@ -132,7 +132,7 @@ SITE picks one primary role in this order: client > registrar > internal > publi
 | `activePath` | the router path, used to mark the current page |
 | `renderLink` | renders in-app links (router `Link`); app and program links are always plain `<a>` |
 | `utilities` | the design's icon buttons (search, reports, settings, help, app menu); below 768 px they move into the menu |
-| `account` | right of the utilities, usually `<UserMenu>`; stays in the top bar on small screens |
+| `account` | right of the utilities, usually `<UserMenu>`; below 768 px it moves to the end of the menu |
 | `title`, `logoSrc`, `logoAlt`, `homeHref`, `className` | branding |
 
 `NavItem`: `{ id, label, href, icon?, children?, requiredRoles?, activeFor?, badge? }`.
@@ -155,9 +155,11 @@ The user's avatar with a Log in / Log out menu, for the `account` slot.
 
 It is a disclosure button (`aria-expanded`), not an ARIA menu. The panel shows the name and email, then the action. Escape (focus goes back to the avatar) or a click outside closes it.
 
+In the small-screen menu the same items are shown inline at the end, as an "Account" group: avatar, name and email, then Log in or Log out. The action also closes the menu.
+
 ### Styling
 
-Plain CSS with `srs-pnav*` classes, laid out to the Figma measurements: 54 px top bar, 40 px second row, 60 px rail, 1116 px content slot with 36 px gutters. Colours and type come from the `@bcgov/design-tokens` CSS variables when the app loads them, with the v3.2.0 values as fallbacks. Layout sizes are custom properties (`--srs-pnav-content-width`, `--srs-pnav-gutter`, …) that an app can override. Below 768 px the second row, the rail and the utilities move into the menu. `PlatformIcon` provides 20 px line icons (search, chart, settings, info, grid, home, map, people, …) for the utilities.
+Plain CSS with `srs-pnav*` classes, laid out to the Figma measurements: 54 px top bar, 40 px second row, 60 px rail, 1116 px content slot with 36 px gutters. Colours and type come from the `@bcgov/design-tokens` CSS variables when the app loads them, with the v3.2.0 values as fallbacks. Layout sizes are custom properties (`--srs-pnav-content-width`, `--srs-pnav-gutter`, …) that an app can override. Below 768 px the second row, the rail, the utilities and the account move into the menu. `PlatformIcon` provides 20 px line icons (search, chart, settings, info, grid, home, map, people, …) for the utilities.
 
 ## Develop
 

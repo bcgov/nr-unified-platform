@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import userEvent from '@testing-library/user-event';
 import { axeViolations } from '../test-utils/axe';
 import { PlatformHeader } from './PlatformHeader';
@@ -97,5 +98,49 @@ describe('UserMenu', () => {
     expect(screen.getByRole('button', { name: 'Account: Jane Doe' })).toHaveFocus();
     await u.keyboard('{Enter}');
     expect(await axeViolations(container)).toEqual([]);
+  });
+
+  describe('in the small-screen menu', () => {
+    function renderHeader(account: ReactNode) {
+      return render(
+        <PlatformHeader
+          currentApp="site"
+          apps={[{ id: 'site', label: 'Site Registry', href: '/site/' }]}
+          sections={[]}
+          userRoles={[]}
+          account={account}
+        />,
+      );
+    }
+
+    it('shows the avatar, name, email and Log out inline, and closes the menu after logout', async () => {
+      const onLogout = vi.fn();
+      const u = userEvent.setup();
+      const { container } = renderHeader(<UserMenu user={user} onLogout={onLogout} />);
+      const menuButton = screen.getByRole('button', { name: 'Menu' });
+      await u.click(menuButton);
+
+      const account = screen.getByRole('group', { name: 'Account' });
+      expect(container.querySelector('.srs-pnav__mobile-account')).toContainElement(account);
+      expect(within(account).getByText('Jane Doe')).toBeInTheDocument();
+      expect(within(account).getByText('jane.doe@example.com')).toBeInTheDocument();
+      expect(within(account).getByText('JD')).toHaveAttribute('aria-hidden', 'true');
+      expect(within(account).queryByRole('button', { name: /Account/ })).toBeNull();
+      expect(await axeViolations(container)).toEqual([]);
+
+      await u.click(within(account).getByRole('button', { name: 'Log out' }));
+      expect(onLogout).toHaveBeenCalledTimes(1);
+      expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('offers Log in when nobody is logged in', async () => {
+      const onLogin = vi.fn();
+      const u = userEvent.setup();
+      renderHeader(<UserMenu onLogin={onLogin} />);
+      await u.click(screen.getByRole('button', { name: 'Menu' }));
+      const account = screen.getByRole('group', { name: 'Account' });
+      await u.click(within(account).getByRole('button', { name: 'Log in' }));
+      expect(onLogin).toHaveBeenCalledTimes(1);
+    });
   });
 });
