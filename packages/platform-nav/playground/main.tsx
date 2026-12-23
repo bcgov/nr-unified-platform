@@ -1,4 +1,6 @@
-// The B.C. Design System tokens, as the apps load them; the package CSS reads these variables.
+// The B.C. Design System font and tokens, as the apps load them; the package CSS reads the
+// token variables (font family "BC Sans").
+import '@bcgov/bc-sans/css/BC_Sans.css';
 import '@bcgov/design-tokens/css/variables.css';
 import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';

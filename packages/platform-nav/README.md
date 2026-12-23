@@ -26,9 +26,12 @@ npm install @bcgov/srs-platform-nav
 Peer dependencies: `react` and `react-dom` ^18, and optionally `@bcgov/design-tokens` ^3.2.0 (both apps already have 3.2.0). Load the token CSS once, before the package's stylesheet:
 
 ```ts
+import '@bcgov/bc-sans/css/BC_Sans.css';
 import '@bcgov/design-tokens/css/variables.css';
 import '@bcgov/srs-platform-nav/style.css';
 ```
+
+The text uses the font family "BC Sans", as the tokens do. It comes from `@bcgov/bc-sans` 2.x (`css/BC_Sans.css`), which CATS already loads. SITE is on 1.0.1, which only names the family "BCSans", and does not load the font CSS for its pages, so SITE needs this import (and the 2.x upgrade) when it adopts the navigation (A6).
 
 Without the tokens the stylesheet falls back to the 3.2.0 values, so it looks the same; with them, token updates flow into the navigation. The output is ES2019 ESM + CJS with no `import.meta`, so it works in both Vite (CATS) and CRA 5 (SITE).
 
