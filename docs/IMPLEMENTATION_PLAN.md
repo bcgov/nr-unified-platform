@@ -23,7 +23,7 @@ Each numbered stage below is written as one Jira subtask: summary, description, 
 
 ### A0. Decisions and setup *(S)*
 **Description:** Settle the open questions before building anything:
-- **Package home and registry.** Recommended: publish to GitHub Packages under `@bcgov/srs-platform-nav`, from `bcgov/nr-unified-platform`.
+- **Package home and registry.** Decided: publish to GitHub Packages under `@bcgov/srs-platform-nav`, from `bcgov/nr-unified-platform` (ADR 0001).
 - **Target URLs.** For example `epp.gov.bc.ca/site/*` and `epp.gov.bc.ca/cats/*`. Confirm who owns the route or ingress and the DNS.
 - **Keycloak.** Are CATS and SITE clients in the same realm? Which token roles grant access to each app (the "app access" rule)?
 - **Final nav design.** Take the Figma output of the SRS-1828 design work: two-tier header, Search sub-nav pattern.
@@ -88,6 +88,7 @@ Links to the other app are always plain `<a href>`. Links inside the app go thro
 
 ### A5. Integrate the header into CATS behind a flag *(M)* — CATS repo
 **Description:**
+- Install from GitHub Packages (ADR 0001): add an `.npmrc` routing `@bcgov` to `npm.pkg.github.com` with `NODE_AUTH_TOKEN`; give the GitHub workflows `packages: read` and the OpenShift build a read token as a build secret; pin `@bcgov/design-tokens` 3.2.0 to its npmjs tarball, since GitHub Packages only has 5.x.
 - Add `VITE_PLATFORM_NAV` to `RUNTIME_CONFIG_KEYS`.
 - When the flag is on, render `PlatformHeader`, hide `SideBar` and `MobileNavMenu`, and adjust the page layout to full width.
 - Map CATS roles to `userRoles` using the existing `isUserOfType`.
@@ -98,7 +99,7 @@ Links to the other app are always plain `<a href>`. Links inside the app go thro
   - every former left-nav destination is still reachable;
   - Staff is visible only to managers;
   - updated tests for `SideBar.test.tsx` / `MobileNavMenu.test.tsx` (or replacement tests) pass;
-  - the build passes.
+  - the build passes, locally, in GitHub Actions and in the OpenShift build (package installed from GitHub Packages).
 
 **Depends on:** A2, A3
 

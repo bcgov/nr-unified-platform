@@ -3,7 +3,7 @@
 The unified platform navigation for the SRS applications **CATS** and **SITE** (SRS-1828), built from the Figma "SRS Platform (New)" design ([ADR 0004](../../docs/adr/0004-nav-design.md)):
 
 - a **top bar** with the logo, the "Environmental Protection Platform" title, a utilities slot and the user's avatar with a Log in / Log out menu;
-- a **second row** with the SRS apps, then the current app's own links, which change with the app and the user's roles: `Site Registry | Applications | Billing | My Work | SR Approvals`;
+- a **second row** with each SRS app followed by its own links, filtered by the user's roles and the same in every app: `Site Registry | SR Approvals | Applications | Manage | Billing | My Work`;
 - a **program rail** on the left (SRS, …);
 - a small-screen menu that holds all of it below 768 px.
 
@@ -11,13 +11,26 @@ Every item is a real `<a href>`, so middle-click, "open in new tab" and deep lin
 
 ## Install
 
-The package is published to npmjs.com as a public package ([ADR 0001](../../docs/adr/0001-package-home-and-registry.md)), so apps need no `.npmrc` change or token:
+The package is published to GitHub Packages ([ADR 0001](../../docs/adr/0001-package-home-and-registry.md)). Route the `@bcgov` scope there with an `.npmrc` next to the app's `package.json`:
+
+```ini
+@bcgov:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
+```
+
+GitHub Packages needs a token even for public packages: locally, a personal access token (classic) with `read:packages` in `NODE_AUTH_TOKEN`; in GitHub Actions, `GITHUB_TOKEN` with `permissions: packages: read`; in OpenShift builds, a build secret. Then:
 
 ```sh
 npm install @bcgov/srs-platform-nav
 ```
 
-> Not published yet: the first release waits for publish rights in the bcgov npm organisation (ADR 0001).
+The scope routing also sends the app's other `@bcgov` packages to GitHub. `@bcgov/design-tokens` 3.2.0 is not there, so pin it to the npmjs tarball until the app moves to 5.x:
+
+```json
+"@bcgov/design-tokens": "https://registry.npmjs.org/@bcgov/design-tokens/-/design-tokens-3.2.0.tgz"
+```
+
+> Not published yet: the first release goes out when the "Version packages" PR is merged.
 
 Peer dependencies: `react` and `react-dom` ^18, and optionally `@bcgov/design-tokens` ^3.2.0 (both apps already have 3.2.0). Load the token CSS once, before the package's stylesheet:
 

@@ -95,7 +95,7 @@ A shareable stylelint config (`stylelint` as a peer dependency):
 Each app's `.stylelintrc` extends it. It runs in the pre-commit hook first and becomes a CI check later, following SRS-1840's sequencing.
 
 ### Release
-Both packages use the existing workspace, Changesets and release workflow, and publish to npmjs.com like `@bcgov/srs-platform-nav` (ADR 0001).
+Both packages use the existing workspace, Changesets and release workflow, and publish to GitHub Packages like `@bcgov/srs-platform-nav` (ADR 0001).
 
 ## Tailwind trial
 If the team wants to evaluate Tailwind, do it on one new screen, for example the Site Registry Map/List page (ADR 0004), in CATS or after SITE moves to Vite:
