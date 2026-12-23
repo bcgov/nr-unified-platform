@@ -11,7 +11,7 @@ Shared platform code for the Site Remediation Services (SRS) applications **CATS
 
 ## Develop
 
-Node 22.22.2+ (see `.nvmrc`; jsdom 31 needs it) and npm 10.9+. With nvm: `nvm use` (nvm-windows: `nvm use 22.23.5`).
+Node 26 LTS (see `.nvmrc`; 22.22.2+ also works, older 22.x breaks jsdom 31) and npm 10.9+.
 
 ```sh
 npm install
