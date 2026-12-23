@@ -313,7 +313,6 @@ a:focus-visible > .srs-pnav__tooltip {
   justify-content: center;
   width: 40px;
   height: 40px;
-  border: 2px solid transparent;
   border-radius: 5px;
   color: var(--srs-pnav-active);
   text-decoration: none;
@@ -323,16 +322,26 @@ a:focus-visible > .srs-pnav__tooltip {
   background: var(--srs-pnav-hover);
 }
 
-.srs-pnav-rail__link--current {
-  border-color: var(--srs-pnav-active);
+/* As in Figma, the current program's 2px border is drawn over the icon, which keeps its size. */
+.srs-pnav-rail__link--current::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--srs-pnav-active);
+  border-radius: 5px;
+  pointer-events: none;
+}
+
+.srs-pnav-rail__link:hover .srs-pnav__program-img {
+  opacity: 0.85;
 }
 
 .srs-pnav__program-img {
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 3px;
-  object-fit: contain;
+  border-radius: 5px;
+  object-fit: cover;
 }
 
 .srs-pnav__program-initials {

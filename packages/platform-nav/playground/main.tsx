@@ -10,11 +10,17 @@ import {
 } from '../src';
 
 // Placeholder programs: only SRS's full name is known; the others use their Figma codes.
+// Icons from the Figma program rail (docs/design/program-rail.svg).
 const PROGRAMS: ProgramLink[] = [
-  { id: 'srs', label: 'Site Remediation Services', href: '?app=site&path=/search' },
-  { id: 'ipm', label: 'IPM', href: '#ipm' },
-  { id: 'ori', label: 'ORI', href: '#ori' },
-  { id: 'haz', label: 'HAZ', href: '#haz' },
+  {
+    id: 'srs',
+    label: 'Site Remediation Services',
+    href: '?app=site&path=/search',
+    iconSrc: '/programs/srs.png',
+  },
+  { id: 'ipm', label: 'IPM', href: '#ipm', iconSrc: '/programs/ipm.png' },
+  { id: 'ori', label: 'ORI', href: '#ori', iconSrc: '/programs/ori.png' },
+  { id: 'haz', label: 'HAZ', href: '#haz', iconSrc: '/programs/haz.png' },
 ];
 
 // The design's top-bar utility icons (placeholders: they do nothing here).
