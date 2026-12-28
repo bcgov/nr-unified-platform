@@ -7,6 +7,7 @@ Shared platform code for the Site Remediation Services (SRS) applications **CATS
 | [packages/platform-nav](packages/platform-nav) | `@bcgov/srs-platform-nav`: the unified platform header and nav config |
 | [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) | Phase A (shared nav package, one domain) and Phase B (shell + Module Federation) |
 | [docs/ARCHITECTURE_OPTIONS.md](docs/ARCHITECTURE_OPTIONS.md) | Options considered |
+| [docs/PHASE_B_ARCHITECTURE.md](docs/PHASE_B_ARCHITECTURE.md) | Phase B target architecture (Mermaid diagrams) and questions for the B4 spike |
 | [docs/adr](docs/adr) | Decision records |
 
 ## Develop

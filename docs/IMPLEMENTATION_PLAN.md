@@ -153,6 +153,8 @@ Links to the other app are always plain `<a href>`. Links inside the app go thro
 
 ## Phase B — moving toward Option 3 (shell + Module Federation)
 
+Architecture diagrams and spike questions: [PHASE_B_ARCHITECTURE.md](PHASE_B_ARCHITECTURE.md).
+
 These stages can begin after A6 ships. B1–B3 pay off even if B4 ends in "no-go".
 
 ### B1. Migrate SITE from CRA to Vite *(L)* — SITE repo
