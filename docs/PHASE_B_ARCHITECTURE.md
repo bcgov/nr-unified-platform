@@ -36,7 +36,7 @@ flowchart LR
 
 ## 2. Phase B target: runtime view
 
-One host, one shell. The shell owns sign-in, the platform header and the top-level routes, and loads CATS and SITE as federated remotes. Moving between apps stays inside one page: no reload, no second sign-in.
+One host, one shell. The shell owns sign-in, the router, the page layout and all navigation, and loads CATS and SITE as federated remotes that provide **pages only**. Moving between apps stays inside one page: no reload, no second sign-in.
 
 ```mermaid
 flowchart TB
@@ -72,7 +72,7 @@ flowchart TB
 
 ## 3. Inside the page: module composition
 
-The shell renders `PlatformLayout` once and mounts the current remote in `<main>`. Shared libraries are singletons in one share scope, so there is one React, one router and one auth context. Each remote keeps its own Redux store and Apollo client.
+The shell owns the router and renders `PlatformLayout` once; its `<Outlet/>` shows the current page. Each remote exposes **only its pages**, as route objects (`./routes`) that the shell mounts as children of `/cats` or `/site`. A remote ships no layout, header or navigation, so `@bcgov/srs-platform-nav` is bundled in the shell only and is not shared. The nav config (apps, links, roles) lives with the shell. Shared libraries are singletons in one share scope: one React, one router and one auth context. Each remote keeps its own Redux store and Apollo client, provided by a wrapper route around its pages.
 
 ```mermaid
 flowchart TB
@@ -80,19 +80,21 @@ flowchart TB
     direction TB
     mfrt["Module Federation runtime<br/>registerRemotes from config.js<br/>errorLoadRemote fallback plugin"]
     auth["AuthProvider<br/>react-oidc-context + srs-platform-auth"]
-    router["BrowserRouter: /cats/* and /site/*"]
-    layout["PlatformLayout from srs-platform-nav<br/>header, apps + links, program rail"]
+    router["Router: /cats and /site<br/>children = remote page routes"]
+    layout["PlatformLayout, srs-platform-nav bundled here only<br/>header, apps + links, Outlet"]
     boundary["Error boundary + Suspense<br/>app unavailable page"]
+    nav[["nav config: resolvePlatformNav<br/>apps, links, roles"]]
     mfrt --> auth --> router --> layout --> boundary
+    nav -.-> layout
   end
 
-  shared[["Shared singletons<br/>react, react-dom, react-router-dom,<br/>react-oidc-context,<br/>@bcgov/srs-platform-auth, @bcgov/srs-platform-nav"]]
+  shared[["Shared singletons<br/>react, react-dom, react-router-dom,<br/>react-oidc-context, @bcgov/srs-platform-auth"]]
 
-  cats["CATS remote, exposes ./App<br/>route tree without header or AuthProvider<br/>own Redux store and Apollo client"]
-  site["SITE remote, exposes ./App<br/>route tree without header or AuthProvider<br/>own Redux store and Apollo client"]
+  cats["CATS remote, exposes ./routes<br/>pages only, rendered in the Outlet<br/>no layout, header or nav<br/>own Redux store and Apollo client"]
+  site["SITE remote, exposes ./routes<br/>pages only, rendered in the Outlet<br/>no layout, header or nav<br/>own Redux store and Apollo client"]
 
-  boundary -->|"/site/*"| site
-  boundary -->|"/cats/*"| cats
+  boundary -->|"Outlet for /site/*"| site
+  boundary -->|"Outlet for /cats/*"| cats
   mfrt -. "provides" .-> shared
   site -. "uses" .-> shared
   cats -. "uses" .-> shared
@@ -116,12 +118,12 @@ sequenceDiagram
   K-->>S: tokens, roles for both apps
   S->>S: resolvePlatformNav: apps, links, access
   S->>SR: fetch /site/mf-manifest.json, remoteEntry, chunks
-  SR-->>S: SITE route tree
+  SR-->>S: SITE page routes, mounted under /site
   S->>API: SITE page queries with bearer token
   API-->>S: data
   U->>S: click Manage (CATS link in the header)
   S->>C: fetch /cats/mf-manifest.json, remoteEntry, chunks (first time only)
-  C-->>S: CATS route tree
+  C-->>S: CATS page routes, mounted under /cats
   Note over S,C: client-side navigation, no reload and no new sign-in
   alt CATS assets fail to load
     S-->>U: app unavailable page, link to standalone /cats/
@@ -189,7 +191,8 @@ flowchart LR
 
 | Area | Today | Needed as a remote |
 |---|---|---|
-| Routing | Each app calls `createBrowserRouter` at module load (CATS `Routes.tsx`) | Export a route tree or component that mounts under the shell's `/cats/*` or `/site/*` |
+| Routing | Each app calls `createBrowserRouter` at module load (CATS `Routes.tsx`) | Expose page route objects only (`./routes`, lazy pages, paths relative to the app); the shell's router mounts them under `/cats` or `/site` and renders them in its `<Outlet/>` |
+| Layout and navigation | Each app renders its header and side bar (`@bcgov/srs-platform-nav` after Phase A) | None in the remote: the shell renders the layout and builds all navigation from `resolvePlatformNav`. The remote drops its nav package dependency once its standalone build is retired (B8) |
 | Auth | Each app has its own `AuthProvider`; CATS reads the user from `sessionStorage`, SITE from `localStorage` (`getUser`) | Read the user from the shared auth context (`srs-platform-auth`, B3), never from storage keys tied to one client |
 | Roles at module load | CATS decides `externalUser` when `Routes.tsx` loads | Decide inside components, after the shell has a user |
 | Runtime config | CATS `window._env_`; SITE `REACT_APP_*` at build time | One `config.js` from the shell, read through a shared helper (B1 moves SITE off build-time vars) |

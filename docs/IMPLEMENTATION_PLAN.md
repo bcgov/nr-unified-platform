@@ -192,7 +192,7 @@ Both apps then consume it.
 ### B4. Module Federation spike and go/no-go *(M)*
 **Description:** Build a proof of concept:
 - a minimal shell (Vite + `@module-federation/vite`) that loads CATS as a remote;
-- shared singletons: react, react-dom, react-router-dom, react-oidc-context, the auth package and the nav package.
+- shared singletons: react, react-dom, react-router-dom, react-oidc-context and the auth package. The nav package is bundled in the shell only: remotes render no navigation.
 
 Measure:
 - cold-load size and time;
@@ -216,8 +216,8 @@ It also needs a Helm chart, an OpenShift deploy and a GitHub workflow.
 
 ### B6. Turn CATS into a remote *(M)* — CATS repo
 **Description:**
-- Expose the CATS route tree (without the header and auth provider) as a federated module.
-- Keep a standalone build (its own header) as a fallback.
+- Expose the CATS pages only, as route objects (`./routes`) that the shell mounts under `/cats` and renders in its layout's `<Outlet/>`. No layout, header, navigation or auth provider in the remote; its Redux store and Apollo client wrap its pages.
+- Keep the Phase A standalone build (its own header) as a rollback path until B8 retires it, together with the app's nav package dependency.
 - Publish `remoteEntry.js` per environment.
 
 **AC:** CATS works inside the shell and standalone. Deep links and new tabs work under the shell.
