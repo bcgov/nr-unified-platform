@@ -114,7 +114,7 @@ Links to the other app are always plain `<a href>`. Links inside the app go thro
 - **SITE:** `PUBLIC_URL=/site/`, router `basename`, nginx fallback.
 - **OpenShift:** a Route or Ingress for `epp.gov.bc.ca` that sends `/cats` and `/site` to the right services (Helm `charts/app`).
 - **Keycloak:** update the redirect and logout URIs.
-- **Old URLs:** 301 redirects from the current hosts, so existing bookmarks and deep links keep working.
+- **Old URLs:** 302 (temporary) redirects from the current hosts, so existing bookmarks and deep links keep working. Not 301: the old hosts serve the standalone apps again as the Phase B fallback (ADR 0002).
 
 **AC:**
 - Both apps work under their paths in DEV and TEST.
@@ -156,6 +156,8 @@ Links to the other app are always plain `<a href>`. Links inside the app go thro
 Architecture diagrams and spike questions: [PHASE_B_ARCHITECTURE.md](PHASE_B_ARCHITECTURE.md).
 
 These stages can begin after A6 ships. B1–B3 pay off even if B4 ends in "no-go".
+
+The standalone CATS and SITE deployments are kept in every environment, prod included, as the fallback (B6–B8). The cost is accepted: two modes to test, two sets of Keycloak redirect URIs, and the nav package stays an app dependency.
 
 ### B1. Migrate SITE from CRA to Vite *(L)* — SITE repo
 **Description:**
@@ -218,10 +220,12 @@ It also needs a Helm chart, an OpenShift deploy and a GitHub workflow.
 ### B6. Turn CATS into a remote *(M)* — CATS repo
 **Description:**
 - Expose the CATS pages only, as route objects (`./routes`) that the shell mounts under `/cats` and renders in its layout's `<Outlet/>`. No layout, header, navigation or auth provider in the remote; its Redux store and Apollo client wrap its pages.
-- Keep the Phase A standalone build (its own header) as a rollback path until B8 retires it, together with the app's nav package dependency.
+- Keep the Phase A standalone build (its own header) as the fallback in all environments, including prod. One build and one image serve both modes, both under the `/cats/` base path ([PHASE_B_ARCHITECTURE.md](PHASE_B_ARCHITECTURE.md), section 5).
+- Only the standalone entry imports `@bcgov/srs-platform-nav`: add an ESLint `no-restricted-imports` rule on the pages and routes, and a build check that no remote chunk contains `srs-pnav`.
+- CI covers both modes: unit tests with a fake `PlatformHost`, e2e smoke tests of the standalone build and of the pages in a minimal test shell, and a contract-version check.
 - Publish `remoteEntry.js` per environment.
 
-**AC:** CATS works inside the shell and standalone. Deep links and new tabs work under the shell.
+**AC:** CATS works inside the shell and standalone, from the same image. Deep links and new tabs work in both modes. The nav-boundary check passes.
 **Depends on:** B5
 
 ### B7. Turn SITE into a remote *(M)* — SITE repo
@@ -229,17 +233,18 @@ It also needs a Helm chart, an OpenShift deploy and a GitHub workflow.
 **AC:** Same as B6.
 **Depends on:** B5
 
-### B8. Switch traffic to the shell and retire the old setup *(M)*
+### B8. Switch traffic to the shell, keep standalone as the fallback *(M)*
 **Description:**
 1. Point the `epp.gov.bc.ca` route at the shell.
-2. Keep the standalone app routes as a rollback path for one release.
-3. Add monitoring for remote load failures and version skew.
-4. After a stable period, remove the per-app header rendering and the standalone routes.
+2. Keep the standalone deployments and routes in every environment, prod included, as the fallback. The shell's "app unavailable" page links to them.
+3. Add monitoring for remote load failures and version skew, and for both modes.
+4. Document the switch-back procedure: send users to the standalone hosts; nothing is redeployed.
+
+Removing the standalone mode is a separate, later decision with its own ADR.
 
 **AC:**
 - PROD traffic goes through the shell.
-- The rollback path is tested.
-- The old routes are removed after sign-off.
+- The standalone fallback works in prod, and the switch-back procedure is tested.
 
 **Depends on:** B6, B7
 
@@ -262,6 +267,7 @@ B1 ─ B2 ─ B3 ─ B4 ─ B5 ─┬─ B6 ─┬─ B8
 |---|---|
 | The two apps use different Keycloak clients or realms, so SSO doesn't carry across | Settle in A0; if needed, use a shared realm session with silent sign-in (A8) |
 | CRA can't consume the package's build output | Ship compiled ES2019 with no `import.meta`, and test in A1 |
-| Moving the apps to subpaths breaks bookmarks | 301 redirects from the old hosts (A7) |
+| Moving the apps to subpaths breaks bookmarks | 302 redirects from the old hosts (A7); in Phase B they serve the standalone fallback |
 | Staff can't find features once the left nav is gone | A9 user testing covers every old left-nav item (in scope 4) |
 | Federation version skew breaks the app at runtime | Pinned singletons (B2), and a go/no-go ADR before committing (B4) |
+| The standalone and remote modes drift apart | One build and one set of pages for both; nav-boundary check; CI tests both modes (B6, B7) |

@@ -36,36 +36,42 @@ flowchart LR
 
 ## 2. Phase B target: runtime view
 
-One host, one shell. The shell owns sign-in, the router, the page layout and all navigation, and loads CATS and SITE as federated remotes that provide **pages only**. Moving between apps stays inside one page: no reload, no second sign-in.
+One host, one shell. The shell owns sign-in, the router, the page layout and all navigation, and loads CATS and SITE as federated remotes that provide **pages only**. Moving between apps stays inside one page: no reload, no second sign-in. The standalone CATS and SITE deployments stay reachable on their own hosts in every environment, prod included, as the fallback (section 5).
 
 ```mermaid
 flowchart TB
   user([Staff browser])
   route{{"OpenShift Route epp.gov.bc.ca<br/>path-based"}}
+  cats_route{{"standalone Route, CATS host<br/>fallback"}}
+  site_route{{"standalone Route, SITE host<br/>fallback"}}
 
   subgraph shell_ns["Platform namespace"]
     shell["srs-platform-shell<br/>nginx: index.html, config.js, shell bundle"]
   end
 
   subgraph cats_ns["CATS namespace"]
-    cats_static["cats-frontend<br/>/cats/mf-manifest.json<br/>/cats/remoteEntry.js + chunks<br/>standalone index.html (fallback)"]
+    cats_static["cats-frontend, one image<br/>/cats/ standalone index.html<br/>/cats/mf-manifest.json, remoteEntry.js<br/>shared page chunks"]
     cats_api["CATS API"]
   end
 
   subgraph site_ns["SITE namespace"]
-    site_static["site-frontend<br/>/site/mf-manifest.json<br/>/site/remoteEntry.js + chunks<br/>standalone index.html (fallback)"]
+    site_static["site-frontend, one image<br/>/site/ standalone index.html<br/>/site/mf-manifest.json, remoteEntry.js<br/>shared page chunks"]
     site_api["SITE API"]
   end
 
-  kc[("Keycloak realm<br/>one shell client, or a shared SSO session")]
+  kc[("Keycloak realm<br/>shell client, plus cats-web and site-web<br/>for the standalone apps")]
 
   user --> route
+  user -. "fallback" .-> cats_route
+  user -. "fallback" .-> site_route
+  cats_route -->|"/cats/ standalone"| cats_static
+  site_route -->|"/site/ standalone"| site_static
   route -->|"/ and every page"| shell
   route -->|"/cats/ assets"| cats_static
   route -->|"/site/ assets"| site_static
   shell -. "OIDC code flow + silent renew" .-> kc
-  shell -->|"loadRemote cats/App"| cats_static
-  shell -->|"loadRemote site/App"| site_static
+  shell -->|"loadRemote cats/routes"| cats_static
+  shell -->|"loadRemote site/routes"| site_static
   cats_static -. "runs in the page, token from host.auth" .-> cats_api
   site_static -. "runs in the page, token from host.auth" .-> site_api
 ```
@@ -151,7 +157,56 @@ How the remote uses it:
 - **Standalone mode:** until B8, the app's own entry builds the same `PlatformHost` from its own `AuthProvider`, so the pages have one code path.
 - **Versioning:** the shell checks the remote's `contractVersion` before mounting it and shows "app unavailable" on a mismatch. Within a version, changes are additive only.
 
-## 5. Request flow: open a deep link, then switch apps
+## 5. Dual mode: standalone and remote from one build
+
+CATS and SITE keep their independent deployments in every environment, **including prod, as the fallback** while the shell is new. Each app has one codebase, one build and one image with two entries. The pages are the same code in both modes and only ever see `PlatformHost`.
+
+| | Standalone (fallback) | Remote (under the shell) |
+|---|---|---|
+| Entry | `index.html` + `main.tsx` | `remoteEntry.js` / `mf-manifest.json`, exposing `./routes` |
+| URL | the app's own host, under `/cats/` or `/site/` (`/` redirects there) | `epp.gov.bc.ca/cats/…`, `/site/…`; the Route sends these asset paths to the same pods |
+| Sign-in | the app's own `AuthProvider` and Keycloak client (`cats-web`, `site-web`) | the shell's `AuthProvider` and client |
+| `PlatformHost` | built by `main.tsx` from the app's own `AuthProvider` and `config.js` | built by the shell; `host.config` from the shell's `config.js` |
+| Layout and navigation | Phase A `PlatformLayout` from `@bcgov/srs-platform-nav` | the shell's layout; the remote renders none |
+| Pages | `createRoutes(host)` | `createRoutes(host)` |
+
+Rules that keep the two modes from drifting:
+- **One base path for both modes**, `/cats/` and `/site/` (ADR 0002). One image serves both with no runtime public-path changes.
+- **Nav package boundary.** Only the standalone entry imports `@bcgov/srs-platform-nav`. The pages and `./routes` must not: enforce it with an ESLint `no-restricted-imports` rule on those folders, and a build check that no remote chunk contains `srs-pnav`.
+- **Auth.** Both sets of Keycloak redirect URIs are registered. A user signed in on the shell host is not signed in on a standalone host, which is acceptable for a fallback.
+- **Fallback in operation.** The shell's "app unavailable" page links to the standalone URL (`CATS_STANDALONE_URL`, `SITE_STANDALONE_URL` in the shell's `config.js`). Rolling back means sending users to the standalone hosts; nothing is redeployed. Monitoring covers both modes.
+- **CI per app:** unit tests with a fake `PlatformHost`; an e2e smoke test of the standalone build; an e2e smoke test of the pages mounted in a minimal test shell; a contract-version check; the nav-boundary check.
+
+Known cost: two modes to test, two sets of redirect URIs, and the nav package stays an app dependency. Removing standalone is a separate, later decision with its own ADR.
+
+```mermaid
+flowchart TB
+  subgraph standalone["Standalone mode: fallback, every environment"]
+    s_route{{"CATS host /cats/"}}
+    s_entry["index.html + main.tsx"]
+    s_auth["own AuthProvider<br/>Keycloak client cats-web"]
+    s_layout["Phase A PlatformLayout<br/>srs-platform-nav"]
+    s_route --> s_entry --> s_auth --> s_layout
+  end
+
+  subgraph image["cats-frontend: one image, one deployment"]
+    pages["pages: createRoutes(host)<br/>own Redux store, Apollo client<br/>no OIDC, no nav import"]
+  end
+
+  subgraph federated["Shell mode: main path"]
+    f_route{{"epp.gov.bc.ca /cats/"}}
+    f_shell["srs-platform-shell<br/>loadRemote cats/routes"]
+    f_auth["shell AuthProvider<br/>shell Keycloak client"]
+    f_layout["shell PlatformLayout<br/>Outlet"]
+    f_route --> f_shell --> f_auth --> f_layout
+  end
+
+  s_layout -->|"PlatformHost from standalone"| pages
+  f_layout -->|"PlatformHost from shell"| pages
+  f_shell -. "app unavailable: link to CATS host" .-> s_route
+```
+
+## 6. Request flow: open a deep link, then switch apps
 
 ```mermaid
 sequenceDiagram
@@ -182,7 +237,7 @@ sequenceDiagram
   end
 ```
 
-## 6. Build, promote and configure
+## 7. Build, promote and configure
 
 CATS promotes images by retagging (`:dev` to `:test` to `:prod`) without rebuilding. Remote URLs therefore cannot be compiled into the shell. They come from each environment's `config.js` and are registered at startup with the Module Federation runtime (`registerRemotes`).
 
@@ -198,19 +253,19 @@ flowchart LR
 
   subgraph tools["OpenShift tools namespaces"]
     b_shell["build shell image"]
-    b_cats["build cats-frontend image<br/>remote + standalone"]
-    b_site["build site-frontend image<br/>remote + standalone"]
+    b_cats["build cats-frontend image<br/>standalone + remote, one image"]
+    b_site["build site-frontend image<br/>standalone + remote, one image"]
   end
 
   subgraph envs["dev, test, prod"]
-    cfg["shell config.js per environment<br/>remote URLs, Keycloak settings,<br/>per-app config passed in host.config"]
-    pods["shell, cats, site pods<br/>behind one Route"]
+    cfg["config.js per environment<br/>shell: remote and standalone URLs,<br/>per-app config for host.config<br/>apps: standalone settings"]
+    pods["shell, cats, site pods<br/>epp Route + standalone Routes"]
   end
 
   r_plat -->|"changesets release"| gp
   gp -->|"nav, theme"| b_shell
-  gp -.->|"theme only, ADR 0005"| b_cats
-  gp -.->|"theme only, ADR 0005"| b_site
+  gp -.->|"nav for the standalone entry, theme"| b_cats
+  gp -.->|"nav for the standalone entry, theme"| b_site
   r_plat --> b_shell
   r_cats --> b_cats
   r_site --> b_site
@@ -220,7 +275,7 @@ flowchart LR
   cfg --> pods
 ```
 
-## 7. Roadmap (B1 to B8)
+## 8. Roadmap (B1 to B8)
 
 ```mermaid
 flowchart LR
@@ -229,9 +284,9 @@ flowchart LR
   B3 --> B4{"B4 Module Federation spike<br/>go / no-go ADR"}
   B4 -->|"go"| B5["B5 shell app, deployed with placeholder remotes"]
   B4 -->|"no-go"| A_end["Phase A stays the end state<br/>B1 to B3 still pay off"]
-  B5 --> B6["B6 CATS as a remote<br/>+ standalone build"]
-  B5 --> B7["B7 SITE as a remote<br/>+ standalone build"]
-  B6 --> B8["B8 switch traffic to the shell<br/>rollback path, then retire old routes"]
+  B5 --> B6["B6 CATS: remote + standalone<br/>from one build"]
+  B5 --> B7["B7 SITE: remote + standalone<br/>from one build"]
+  B6 --> B8["B8 switch traffic to the shell<br/>standalone stays as the prod fallback"]
   B7 --> B8
 ```
 
@@ -244,7 +299,7 @@ flowchart LR
 | Area | Today | Needed as a remote |
 |---|---|---|
 | Routing | Each app calls `createBrowserRouter` at module load (CATS `Routes.tsx`) | Expose page route objects only (`./routes`, lazy pages, paths relative to the app); the shell's router mounts them under `/cats` or `/site` and renders them in its `<Outlet/>` |
-| Layout and navigation | Each app renders its header and side bar (`@bcgov/srs-platform-nav` after Phase A) | None in the remote: the shell renders the layout and builds all navigation from `resolvePlatformNav`. The remote drops its nav package dependency once its standalone build is retired (B8) |
+| Layout and navigation | Each app renders its header and side bar (`@bcgov/srs-platform-nav` after Phase A) | None in the remote: the shell renders the layout and builds all navigation from `resolvePlatformNav`. The nav package stays a dependency of the standalone entry only (section 5) |
 | Auth | Each app has its own `AuthProvider`; CATS reads the user from `sessionStorage`, SITE from `localStorage` (`getUser`) | No OIDC client in the remote. Read the user and token through `host.auth` (section 4) via one adapter per app, never from storage keys tied to one client |
 | Roles at module load | CATS decides `externalUser` when `Routes.tsx` loads | Decide inside components, after the shell has a user |
 | Runtime config | CATS `window._env_`; SITE `REACT_APP_*` at build time | Read from `host.config`, which the shell fills from its `config.js` (B1 moves SITE off build-time vars) |
