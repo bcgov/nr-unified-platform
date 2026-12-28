@@ -172,27 +172,28 @@ These stages can begin after A6 ships. B1–B3 pay off even if B4 ends in "no-go
 
 ### B2. Align shared dependencies *(M)* — both repos
 **Description:**
-- Upgrade SITE to react-oidc-context 3.x.
-- Pin the same versions of react, react-dom, react-router-dom, @reduxjs/toolkit, react-redux and @bcgov/design-tokens in both apps.
+- Pin the same versions of the federation singletons in the shell and both apps: react, react-dom, react-router-dom.
+- Also align @reduxjs/toolkit, react-redux and @bcgov/design-tokens, which are not shared but simpler to maintain together.
 - Add a shared Renovate config so the versions stay aligned.
 
-**AC:** The versions match. Both apps pass their tests. Login, renewal and logout work after the upgrade.
+The OIDC libraries need no alignment: under the shell, remotes have no OIDC client (B3). SITE's react-oidc-context 2.3 only matters for its standalone build.
+
+**AC:** The versions match. Both apps pass their tests.
 **Depends on:** B1
 
-### B3. Extract a shared auth package (`@bcgov/srs-platform-auth`) *(M)*
-**Description:** Move the duplicated auth code into one package:
-- `UserManagerSetting`, `getUser` and `isUserOfType`;
-- role constants, with one role model that covers both apps;
-- the `AuthProvider` wrapper.
+### B3. Define the host contract and an auth adapter in each app *(M)*
+**Description:** Instead of a shared auth package, the shell gives each remote a plain `PlatformHost` object ([PHASE_B_ARCHITECTURE.md](PHASE_B_ARCHITECTURE.md), section 4): `auth` (`getUser`, `getAccessToken`, `signIn`, `signOut`, `onChange`), `config` and `basePath`.
+- Document contract v1 and its versioning rules in this repo. Remotes copy the types; nothing is installed.
+- In each app, route every auth read through one adapter: `getUser`, `isUserOfType`, the Apollo auth link and REST helpers read from `PlatformHost`, not from OIDC storage.
+- In standalone mode the app builds the same `PlatformHost` from its own `AuthProvider`, so pages have one code path.
 
-Both apps then consume it.
-**AC:** There is no duplicated auth or role code left. Role checks have one source of truth, with tests.
+**AC:** No page or helper reads OIDC storage or `useAuth()` directly. Role checks and API calls work through the adapter in standalone mode, with tests that pass a fake `PlatformHost`.
 **Depends on:** B2
 
 ### B4. Module Federation spike and go/no-go *(M)*
 **Description:** Build a proof of concept:
 - a minimal shell (Vite + `@module-federation/vite`) that loads CATS as a remote;
-- shared singletons: react, react-dom, react-router-dom, react-oidc-context and the auth package. The nav package is bundled in the shell only: remotes render no navigation.
+- shared singletons: react, react-dom and react-router-dom only. The nav package and the OIDC client are in the shell only; remotes get auth and config through the host contract (B3).
 
 Measure:
 - cold-load size and time;
@@ -205,7 +206,7 @@ Measure:
 
 ### B5. Build and deploy the shell app *(L)* — platform repo
 **Description:** Build `srs-platform-shell`, which owns:
-- the OIDC provider;
+- the OIDC provider, and the `PlatformHost` object it passes to each remote (B3);
 - `PlatformHeader`;
 - the top-level routes `/cats/*` and `/site/*`, which lazy-load the remotes;
 - error boundaries and an "app unavailable" fallback.

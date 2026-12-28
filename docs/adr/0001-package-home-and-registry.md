@@ -43,7 +43,7 @@ CATS (`nr-epd-digital-services/cats-frontend`, Vite 6) and SITE (`nr-site-regist
 - The package is public, like the repo, and holds no secrets or internal URLs: app URLs and role names come from each app's config.
 - This repo installs everything from npmjs.org (it has no `.npmrc`), because its own dev dependencies include `@bcgov/design-tokens` 3.2.0; only publishing goes to GitHub.
 - Changes to the nav ship as versioned releases. An app picks up a change only when it bumps the dependency, which keeps rollouts independent but means two PRs per nav change.
-- Later packages (for example `@bcgov/srs-platform-auth`, B3) can live in the same repo.
+- Later packages (for example `@bcgov/srs-platform-theme`, ADR 0005) and the Phase B shell can live in the same repo.
 
 ## Open questions
 | Question | Owner | Answer |
