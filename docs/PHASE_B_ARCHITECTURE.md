@@ -164,7 +164,7 @@ CATS and SITE keep their independent deployments in every environment, **includi
 | | Standalone (fallback) | Remote (under the shell) |
 |---|---|---|
 | Entry | `index.html` + `main.tsx` | `remoteEntry.js` / `mf-manifest.json`, exposing `./routes` |
-| URL | the app's own host, under `/cats/` or `/site/` (`/` redirects there) | `epp.gov.bc.ca/cats/…`, `/site/…`; the Route sends these asset paths to the same pods |
+| URL | the app's current host, under `/cats/` or `/site/` (unprefixed paths redirect there, so bookmarks keep working) | `epp.gov.bc.ca/cats/…`, `/site/…`; the Route sends these asset paths to the same pods |
 | Sign-in | the app's own `AuthProvider` and Keycloak client (`cats-web`, `site-web`) | the shell's `AuthProvider` and client |
 | `PlatformHost` | built by `main.tsx` from the app's own `AuthProvider` and `config.js` | built by the shell; `host.config` from the shell's `config.js` |
 | Layout and navigation | Phase A `PlatformLayout` from `@bcgov/srs-platform-nav` | the shell's layout; the remote renders none |

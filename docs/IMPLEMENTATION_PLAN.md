@@ -1,6 +1,6 @@
 # SRS-1828 — Implementation plan: shared nav package → micro-frontend shell
 
-The plan follows the recommendation in [ARCHITECTURE_OPTIONS.md](ARCHITECTURE_OPTIONS.md): ship **Option 1** (a shared nav package served from one domain) first, then move toward **Option 3** (a shell with Module Federation).
+The plan follows the recommendation in [ARCHITECTURE_OPTIONS.md](ARCHITECTURE_OPTIONS.md): ship **Option 1** (a shared nav package) first, then move toward **Option 3** (a shell with Module Federation). In Phase A the apps stay on their current hosts; serving them from one domain (`epp.gov.bc.ca`) comes with the shell in Phase B (team decision, 2026-12-28).
 
 Each numbered stage below is written as one Jira subtask: summary, description, acceptance criteria (AC), dependencies and a rough size (S ≈ 1–3 days, M ≈ 1 week, L ≈ 2+ weeks).
 
@@ -19,12 +19,12 @@ Each numbered stage below is written as one Jira subtask: summary, description, 
 
 ---
 
-## Phase A — Option 1: shared nav package and one domain
+## Phase A — Option 1: shared nav package
 
 ### A0. Decisions and setup *(S)*
 **Description:** Settle the open questions before building anything:
 - **Package home and registry.** Decided: publish to GitHub Packages under `@bcgov/srs-platform-nav`, from `bcgov/nr-unified-platform` (ADR 0001).
-- **Target URLs.** For example `epp.gov.bc.ca/site/*` and `epp.gov.bc.ca/cats/*`. Confirm who owns the route or ingress and the DNS.
+- **Target URLs.** Phase A keeps the current hosts; each app gets the other app's URL from runtime config. The one-domain URLs (`epp.gov.bc.ca/cats/*`, `/site/*`) are a Phase B decision (ADR 0002).
 - **Keycloak.** Are CATS and SITE clients in the same realm? Which token roles grant access to each app (the "app access" rule)?
 - **Final nav design.** Take the Figma output of the SRS-1828 design work: two-tier header, Search sub-nav pattern.
 
@@ -108,39 +108,32 @@ Links to the other app are always plain `<a href>`. Links inside the app go thro
 **AC:** Same as A5. SR Approvals is visible only to `sr`. Client and public users are unaffected.
 **Depends on:** A2, A3, A4
 
-### A7. Serve both apps from one domain *(M)* — both repos + platform team
-**Description:**
-- **CATS:** Vite `base: '/cats/'`, router `basename`, nginx SPA fallback under `/cats/`.
-- **SITE:** `PUBLIC_URL=/site/`, router `basename`, nginx fallback.
-- **OpenShift:** a Route or Ingress for `epp.gov.bc.ca` that sends `/cats` and `/site` to the right services (Helm `charts/app`).
-- **Keycloak:** update the redirect and logout URIs.
-- **Old URLs:** 302 (temporary) redirects from the current hosts, so existing bookmarks and deep links keep working. Not 301: the old hosts serve the standalone apps again as the Phase B fallback (ADR 0002).
-
-**AC:**
-- Both apps work under their paths in DEV and TEST.
-- Old deep links redirect to the matching new URL.
-- Assets and the config script load correctly under the subpath.
-
-**Depends on:** A0
+### A7. Serve both apps from one domain — moved to Phase B
+Not part of Phase A. The shell serves `epp.gov.bc.ca/cats/*` and `/site/*` (B5, B8); each app moves under its base path when it becomes a remote (B6, B7). In Phase A both apps stay on their current hosts and staff bookmarks don't change.
 
 ### A8. Single sign-on and session behaviour across apps *(S)*
+The apps stay on their own hosts in Phase A. They share the Keycloak realm, and the SSO session cookie lives on the Keycloak host, so it carries across the apps' hosts.
+
 **Description:**
-- Switching apps must not ask for a new login. Use the Keycloak SSO session with silent sign-in (`prompt=none`) on first load.
-- Define what logout does. Recommended: log out of both apps (Keycloak end-session).
-- Handle the case where a user opens an app they have no access to: show an "access denied" page with a link to the app they can use.
+- **Switching apps must not ask for a new login.** When the other app opens without a local session, it signs in with a top-level redirect using `prompt=none`; Keycloak answers from its SSO session. If Keycloak returns `login_required`, show the normal sign-in.
+- **Logout.** Signing out of either app ends the Keycloak session (end-session). The other app keeps its own token in its host's storage, so it notices at its next token renewal (silent renew fails) and signs out then. Keep the access token lifetime short; check whether Keycloak front-channel logout is reliable across the two hosts, and use it if it is.
+- **No access:** when a user opens an app they can't use, show an "access denied" page with a link to the app they can use (`hasAccess: false` from `resolvePlatformNav`).
 
 **AC:**
 - Moving CATS → SITE → CATS in DEV, in new tabs and in the same tab, never shows a login screen.
-- Logout from either app ends both sessions.
+- After logout from either app, the other app needs a new sign-in at the latest when its access token expires.
+- A user with access to one app only sees the access-denied page in the other.
 
-**Depends on:** A5, A6, A7
+**Depends on:** A5, A6
 
 ### A9. User testing, rollout and clean-up *(M)*
 **Description:**
-1. Turn the flag on in TEST.
-2. Run a UAT session with SRS staff against the flows in scope 6: login, app switch, sections, Text / Map search, role-restricted items, multiple tabs.
-3. Fix what comes out of UAT, then go to PROD.
+1. Turn the flag on in TEST, on the current hosts.
+2. Run a UAT session with SRS staff against the flows in scope 6: login, app switch between the two hosts, sections, Text / Map search, role-restricted items, multiple tabs, logout.
+3. Fix what comes out of UAT, then turn the flag on in PROD.
 4. After one stable release, remove the flag and delete `SideBar` / `MobileNavMenu` / `SideNav.ts` from both apps.
+
+URLs don't change in Phase A, so there are no redirects to test and no bookmarks to migrate.
 
 **AC:**
 - UAT sign-off from the PO.
@@ -214,12 +207,19 @@ Measure:
 - error boundaries and an "app unavailable" fallback.
 
 It also needs a Helm chart, an OpenShift deploy and a GitHub workflow.
+
+The one-domain work moved here from Phase A (A7):
+- Confirm the `epp.gov.bc.ca` DNS record, the Route owner and namespace, and the DEV and TEST host names (ADR 0002).
+- One path-based Route per environment: `/` to the shell, `/cats/` and `/site/` assets to the app pods.
+- Keycloak redirect and logout URIs for the shell.
+
 **AC:** The shell is deployed to DEV and serves the header with placeholder remotes. Its health checks pass.
 **Depends on:** B4 (go)
 
 ### B6. Turn CATS into a remote *(M)* — CATS repo
 **Description:**
 - Expose the CATS pages only, as route objects (`./routes`) that the shell mounts under `/cats` and renders in its layout's `<Outlet/>`. No layout, header, navigation or auth provider in the remote; its Redux store and Apollo client wrap its pages.
+- Move CATS under the `/cats/` base path (moved from A7): Vite `base: '/cats/'`, router `basename`, nginx SPA fallback. On the standalone host, nginx redirects unprefixed paths (`/applications` → `/cats/applications`) so existing bookmarks keep working; update the Keycloak redirect URIs.
 - Keep the Phase A standalone build (its own header) as the fallback in all environments, including prod. One build and one image serve both modes, both under the `/cats/` base path ([PHASE_B_ARCHITECTURE.md](PHASE_B_ARCHITECTURE.md), section 5).
 - Only the standalone entry imports `@bcgov/srs-platform-nav`: add an ESLint `no-restricted-imports` rule on the pages and routes, and a build check that no remote chunk contains `srs-pnav`.
 - CI covers both modes: unit tests with a fake `PlatformHost`, e2e smoke tests of the standalone build and of the pages in a minimal test shell, and a contract-version check.
@@ -229,7 +229,7 @@ It also needs a Helm chart, an OpenShift deploy and a GitHub workflow.
 **Depends on:** B5
 
 ### B7. Turn SITE into a remote *(M)* — SITE repo
-**Description:** Same as B6, for SITE.
+**Description:** Same as B6, for SITE, under `/site/` (`PUBLIC_URL=/site/`). Decide the name of the `/site/cart` route, which would otherwise become `/site/site/cart`.
 **AC:** Same as B6.
 **Depends on:** B5
 
@@ -252,13 +252,12 @@ Removing the standalone mode is a separate, later decision with its own ADR.
 
 ## Order of work and parallel tracks
 ```
-A0 ─┬─ A1 ─ A2 ─┬─ A3 ─┬─ A5 ─┐
-    │           └─ A4 ─┴─ A6 ─┼─ A8 ─ A9
-    └──────── A7 ─────────────┘
+A0 ─ A1 ─ A2 ─┬─ A3 ─┬─ A5 ─┐
+              └─ A4 ─┴─ A6 ─┴─ A8 ─ A9
 B1 ─ B2 ─ B3 ─ B4 ─ B5 ─┬─ B6 ─┬─ B8
                         └─ B7 ─┘
 ```
-- A7 (routing and domain) can run alongside A1–A6 because it is mostly platform and infrastructure work.
+- A7 (one domain) moved to Phase B: the shell serves `epp.gov.bc.ca` (B5, B8), and the apps move under `/cats/` and `/site/` in B6 and B7.
 - B1 (SITE to Vite) can start at any time. It has no dependency on Phase A.
 - Rough size: Phase A ≈ 6–8 weeks for one or two developers. Phase B ≈ 3–4 months, depending on the B4 decision.
 
@@ -266,8 +265,9 @@ B1 ─ B2 ─ B3 ─ B4 ─ B5 ─┬─ B6 ─┬─ B8
 | Risk | Mitigation |
 |---|---|
 | The two apps use different Keycloak clients or realms, so SSO doesn't carry across | Settle in A0; if needed, use a shared realm session with silent sign-in (A8) |
+| Logout in one app leaves the other app signed in (separate hosts in Phase A) | Short access token lifetime; front-channel logout if reliable (A8) |
 | CRA can't consume the package's build output | Ship compiled ES2019 with no `import.meta`, and test in A1 |
-| Moving the apps to subpaths breaks bookmarks | 302 redirects from the old hosts (A7); in Phase B they serve the standalone fallback |
+| Moving the apps to subpaths breaks bookmarks | No URL changes in Phase A. In B6/B7 the standalone hosts redirect unprefixed paths to `/cats/` and `/site/` |
 | Staff can't find features once the left nav is gone | A9 user testing covers every old left-nav item (in scope 4) |
 | Federation version skew breaks the app at runtime | Pinned singletons (B2), and a go/no-go ADR before committing (B4) |
 | The standalone and remote modes drift apart | One build and one set of pages for both; nav-boundary check; CI tests both modes (B6, B7) |
