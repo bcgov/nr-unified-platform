@@ -391,6 +391,26 @@ describe('PlatformLayout', () => {
     expect(within(rail).getByText('IPM')).toHaveAttribute('aria-hidden', 'true');
   });
 
+  it('shows disabled programs muted and not as links', () => {
+    renderLayout({
+      programs: [programs[0], { ...programs[1], disabled: true }],
+    });
+    const rail = screen.getByRole('navigation', { name: 'Programs' });
+    expect(within(rail).getAllByRole('link')).toHaveLength(1);
+    const disabled = within(rail).getByText('Program two (not available yet)').parentElement;
+    expect(disabled?.tagName).toBe('SPAN');
+    expect(disabled).toHaveAttribute('aria-disabled', 'true');
+    expect(disabled).toHaveClass('srs-pnav-rail__link--disabled');
+  });
+
+  it('never marks a disabled program current', () => {
+    renderLayout({
+      programs: [{ ...programs[0], disabled: true }, programs[1]],
+    });
+    const rail = screen.getByRole('navigation', { name: 'Programs' });
+    expect(rail.querySelector('[aria-current]')).toBeNull();
+  });
+
   it('hides the rail with only one program', () => {
     const { container } = renderLayout({ programs: [programs[0]] });
     expect(screen.queryByRole('navigation', { name: 'Programs' })).toBeNull();

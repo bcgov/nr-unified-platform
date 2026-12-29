@@ -316,6 +316,22 @@ describe('resolvePlatformNav', () => {
     expect(result.sections[0].href).toBe('https://epp.example/site/review');
   });
 
+  it.each(['site', 'cats'] as const)(
+    'puts the rail programs in %s: SRS current and linking to the app, the others disabled',
+    (currentApp) => {
+      const nav = resolvePlatformNav({ currentApp, tokenRoles: [], urls });
+      expect(nav.currentProgram).toBe('srs');
+      expect(nav.programs.map((p) => [p.id, p.href, Boolean(p.disabled)])).toEqual([
+        ['srs', urls[currentApp], false],
+        ['ipm', '#', true],
+        ['ori', '#', true],
+        ['haz', '#', true],
+      ]);
+      expect(nav.programs[0].label).toBe('Site Remediation Services');
+      nav.programs.forEach((p) => expect(p.iconSrc).toBeTruthy());
+    },
+  );
+
   it('never leaves out the current app', () => {
     const result = resolvePlatformNav({
       currentApp: 'cats',

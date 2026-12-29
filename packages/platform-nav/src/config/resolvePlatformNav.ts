@@ -1,6 +1,7 @@
 import { filterByRoles } from '../PlatformHeader/navUtils';
-import type { AppLink, NavItem } from '../types';
+import type { AppLink, NavItem, ProgramLink } from '../types';
 import { CATS_SECTIONS } from './catsNav';
+import { platformPrograms, SRS_PROGRAM_ID } from './programs';
 import {
   CatsRole,
   mergeRoleConfig,
@@ -70,6 +71,13 @@ export interface ResolvedPlatformNav {
   showPlatformNav: boolean;
   /** Staff app access, independent of the current app. */
   access: { cats: boolean; site: boolean };
+  /**
+   * Programs for the left rail: Site Remediation Services (linking to the current app's entry
+   * page), then the other program areas, disabled until they exist.
+   */
+  programs: ProgramLink[];
+  /** The current program: always SRS, which SITE and CATS are both part of. */
+  currentProgram: string;
 }
 
 /** Joins an app's base URL and a router path: `https://x/site/` + `/review` → `https://x/site/review`. */
@@ -175,6 +183,9 @@ export function resolvePlatformNav(input: ResolvePlatformNavInput): ResolvedPlat
     })),
   );
 
+  const programs = platformPrograms(input.urls[input.currentApp]);
+  const program = { programs, currentProgram: SRS_PROGRAM_ID };
+
   if (input.currentApp === 'cats') {
     const primaryRole = access.cats ? CatsRole.INTERNAL : CatsRole.NOT_LOGGED_IN;
     return {
@@ -186,6 +197,7 @@ export function resolvePlatformNav(input: ResolvePlatformNavInput): ResolvedPlat
       hasAccess: access.cats,
       showPlatformNav: access.cats,
       access,
+      ...program,
     };
   }
 
@@ -199,5 +211,6 @@ export function resolvePlatformNav(input: ResolvePlatformNavInput): ResolvedPlat
     hasAccess: true,
     showPlatformNav: siteStaffNav,
     access,
+    ...program,
   };
 }

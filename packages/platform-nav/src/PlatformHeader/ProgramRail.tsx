@@ -22,7 +22,8 @@ function ProgramIcon({ program }: { program: ProgramLink }) {
 
 /**
  * The program switcher: one icon per program area (SRS, …). Hidden when there is only one
- * program. Program links are plain `<a href>` (full page load).
+ * program. Program links are plain `<a href>` (full page load); disabled programs are muted and
+ * not links.
  */
 export function ProgramRail({
   programs,
@@ -40,27 +41,53 @@ export function ProgramRail({
     >
       <ul className={isRail ? 'srs-pnav-rail__list' : 'srs-pnav__list'}>
         {programs.map((program) => {
-          const isCurrent = program.id === currentProgram;
+          const isCurrent = program.id === currentProgram && !program.disabled;
           const block = isRail ? 'srs-pnav-rail__link' : 'srs-pnav__program';
+          const className = [
+            block,
+            isCurrent && `${block}--current`,
+            program.disabled && `${block}--disabled`,
+          ]
+            .filter(Boolean)
+            .join(' ');
+          const content = (
+            <>
+              <ProgramIcon program={program} />
+              {isRail ? (
+                <>
+                  <span className="srs-pnav__visually-hidden">
+                    {program.disabled ? `${program.label} (not available yet)` : program.label}
+                  </span>
+                  <span className="srs-pnav__tooltip" aria-hidden="true">
+                    {program.label}
+                  </span>
+                </>
+              ) : (
+                <span className="srs-pnav__label">
+                  {program.label}
+                  {program.disabled && (
+                    <span className="srs-pnav__visually-hidden"> (not available yet)</span>
+                  )}
+                </span>
+              )}
+            </>
+          );
           return (
             <li key={program.id}>
-              <a
-                href={program.href}
-                className={isCurrent ? `${block} ${block}--current` : block}
-                aria-current={isCurrent ? 'true' : undefined}
-              >
-                <ProgramIcon program={program} />
-                {isRail ? (
-                  <>
-                    <span className="srs-pnav__visually-hidden">{program.label}</span>
-                    <span className="srs-pnav__tooltip" aria-hidden="true">
-                      {program.label}
-                    </span>
-                  </>
-                ) : (
-                  <span className="srs-pnav__label">{program.label}</span>
-                )}
-              </a>
+              {program.disabled ? (
+                // Not a link until the program exists; aria-disabled keeps it announced as unavailable.
+                <span className={className} aria-disabled="true">
+                  {content}
+                </span>
+              ) : (
+                <a
+                  href={program.href}
+                  className={className}
+                  aria-current={isCurrent ? 'true' : undefined}
+                >
+                  {content}
+                </a>
+              )}
             </li>
           );
         })}

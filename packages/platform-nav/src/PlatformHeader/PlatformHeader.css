@@ -17,6 +17,7 @@
   --srs-pnav-border: var(--surface-color-border-default, #d8d8d8);
   --srs-pnav-bg: var(--surface-color-background-white, #ffffff);
   --srs-pnav-hover: var(--surface-color-menus-hover, #edebe9);
+  --srs-pnav-disabled: var(--typography-color-disabled, #9f9d9c);
   --srs-pnav-font:
     var(--typography-font-families-bc-sans, 'BC Sans'), 'Noto Sans', Verdana, Arial, sans-serif;
   /* Figma: 36px side padding, content slot 1116px wide, centred. */
@@ -270,7 +271,8 @@
 }
 
 a:hover > .srs-pnav__tooltip,
-a:focus-visible > .srs-pnav__tooltip {
+a:focus-visible > .srs-pnav__tooltip,
+.srs-pnav-rail__link--disabled:hover > .srs-pnav__tooltip {
   opacity: 1;
   visibility: visible;
 }
@@ -452,6 +454,27 @@ a:focus-visible > .srs-pnav__tooltip {
 
 .srs-pnav-rail__link:hover .srs-pnav__program-img {
   opacity: 0.85;
+}
+
+/* Programs that are not available yet: muted (grey, faded), no hover, not clickable. */
+.srs-pnav-rail__link--disabled,
+.srs-pnav__program--disabled {
+  cursor: not-allowed;
+}
+
+.srs-pnav-rail__link--disabled:hover {
+  background: none;
+}
+
+.srs-pnav-rail__link--disabled .srs-pnav__program-img,
+.srs-pnav-rail__link--disabled:hover .srs-pnav__program-img,
+.srs-pnav__program--disabled .srs-pnav__program-img {
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+
+.srs-pnav__program--disabled {
+  color: var(--srs-pnav-disabled);
 }
 
 .srs-pnav__program-img {

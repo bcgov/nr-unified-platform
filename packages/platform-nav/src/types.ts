@@ -25,6 +25,8 @@ export interface ProgramLink {
   iconSrc?: string;
   /** Or an icon element. Without either, the id is shown in capitals (for example "SRS"). */
   icon?: ReactNode;
+  /** Not available yet: shown muted, with its name as a tooltip, but not a link. */
+  disabled?: boolean;
 }
 
 /**

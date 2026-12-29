@@ -27,6 +27,8 @@ export type {
   ResolvePlatformNavInput,
   ResolvedPlatformNav,
 } from './config/resolvePlatformNav';
+export { platformPrograms, SRS_PROGRAM_ID } from './config/programs';
+export type { PlatformProgramId } from './config/programs';
 export { CATS_SECTIONS } from './config/catsNav';
 export { SITE_SECTIONS } from './config/siteNav';
 export {
