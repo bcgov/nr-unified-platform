@@ -20,12 +20,14 @@
   --srs-pnav-disabled: var(--typography-color-disabled, #9f9d9c);
   --srs-pnav-font:
     var(--typography-font-families-bc-sans, 'BC Sans'), 'Noto Sans', Verdana, Arial, sans-serif;
-  /* Figma: 36px side padding, content slot 1116px wide, centred. */
-  --srs-pnav-gutter: 36px;
-  --srs-pnav-content-width: 1116px;
+  /* The header spans the full width, with side padding as wide as the program rail, so the
+     header content lines up with the page next to the rail. Set a width (Figma: 1116px) to
+     centre the content in a slot instead. */
+  --srs-pnav-rail-width: 60px;
+  --srs-pnav-gutter: var(--srs-pnav-rail-width);
+  --srs-pnav-content-width: none;
   --srs-pnav-bar-height: 54px;
   --srs-pnav-subheader-height: 40px;
-  --srs-pnav-rail-width: 60px;
 }
 
 .srs-pnav {
@@ -728,23 +730,33 @@ a:focus-visible > .srs-pnav__tooltip,
   min-height: 2.75rem;
 }
 
-/* ---- Tablet (768px - 1023px): tighter spacing ------------------------- */
+/* ---- Tablet (768px - 1023px): tighter spacing --------------------------- */
 
 @media (max-width: 1023.98px) {
+  /* The rail stays, but rail-wide padding would leave too little room: the second row would
+     wrap below 820px. */
   .srs-pnav,
   .srs-pnav-rail,
   .srs-pnav-layout {
     --srs-pnav-gutter: var(--layout-padding-large, 1.5rem);
   }
 
+  /* Where the title does not fit on one line, it wraps to two (54px bar) instead of being cut
+     off; the divider stays centred beside it. */
   .srs-pnav__title {
+    display: flex;
+    align-items: center;
     font-size: 1.125rem;
+    line-height: 1.25;
+    white-space: normal;
+    text-wrap: balance;
   }
 }
 
 /* ---- Mobile (< 768px): everything in the menu --------------------------- */
 
 @media (max-width: 767.98px) {
+  /* No rail here, so the side padding is the usual small one. */
   .srs-pnav,
   .srs-pnav-rail,
   .srs-pnav-layout {

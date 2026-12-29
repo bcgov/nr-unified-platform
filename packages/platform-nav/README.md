@@ -190,7 +190,7 @@ In the small-screen menu the same items are shown inline at the end, as an "Acco
 
 ### Styling
 
-Plain CSS with `srs-pnav*` classes, laid out to the Figma measurements: 54 px top bar, 40 px second row, 60 px rail, 1116 px content slot with 36 px gutters. Colours and type come from the `@bcgov/design-tokens` CSS variables when the app loads them, with the v3.2.0 values as fallbacks. Layout sizes are custom properties (`--srs-pnav-content-width`, `--srs-pnav-gutter`, …) that an app can override. Below 768 px the second row, the rail, the utilities and the account move into the menu. `PlatformIcon` provides 20 px line icons (search, chart, settings, info, grid, home, map, people, …) for the utilities.
+Plain CSS with `srs-pnav*` classes, laid out to the Figma measurements: 54 px top bar, 40 px second row, 60 px rail, full width with side padding as wide as the rail, 60 px (24 px below 1024 px; set `--srs-pnav-content-width`, for example to the Figma 1116 px, to centre the content instead). Colours and type come from the `@bcgov/design-tokens` CSS variables when the app loads them, with the v3.2.0 values as fallbacks. Layout sizes are custom properties (`--srs-pnav-content-width`, `--srs-pnav-gutter`, …) that an app can override. Below 768 px the second row, the rail, the utilities and the account move into the menu. `PlatformIcon` provides 20 px line icons (search, chart, settings, info, grid, home, map, people, …) for the utilities.
 
 ## Develop
 
