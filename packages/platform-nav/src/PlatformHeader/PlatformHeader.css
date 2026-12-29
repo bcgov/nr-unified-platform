@@ -319,16 +319,19 @@ a:focus-visible > .srs-pnav__tooltip {
   align-items: center;
 }
 
-/* 1px x 24px divider between apps, and between an app's tab and its links. */
+/* 1px x 24px divider between every item: between apps, between an app's tab and its links,
+   and between an app's own links (Applications | Dashboard | Manage). */
 .srs-pnav__app-item + .srs-pnav__app-item,
-.srs-pnav__apps .srs-pnav__app-sections {
+.srs-pnav__apps .srs-pnav__app-sections,
+.srs-pnav__apps .srs-pnav__app-sections > li + li {
   position: relative;
   margin-left: var(--layout-margin-small, 0.5rem);
   padding-left: var(--layout-padding-small, 0.5rem);
 }
 
 .srs-pnav__app-item + .srs-pnav__app-item::before,
-.srs-pnav__apps .srs-pnav__app-sections::before {
+.srs-pnav__apps .srs-pnav__app-sections::before,
+.srs-pnav__apps .srs-pnav__app-sections > li + li::before {
   content: '';
   position: absolute;
   left: 0;
