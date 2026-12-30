@@ -1,6 +1,6 @@
 {
   "name": "@bcgov/srs-platform-nav",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Unified platform navigation (header, app switcher, section tabs) for the SRS applications CATS and SITE.",
   "license": "Apache-2.0",
   "repository": {
