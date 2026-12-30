@@ -15,11 +15,13 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-          cache: npm
+          # No dependency cache in the job that publishes: a poisoned cache entry would end up
+          # in the released package (setup-node's advice for publish workflows).
+          package-manager-cache: false
       # Install from the public registry: @bcgov/design-tokens and @bcgov/bc-sans live on
       # npmjs.org, so the @bcgov scope must not be routed to GitHub Packages here.
       - run: npm ci
