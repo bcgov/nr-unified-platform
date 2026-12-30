@@ -2,7 +2,7 @@
 
 - Status: Proposed
 - Date: 2026-12-23
-- Jira: SRS-1828 / A0
+- Jira: SRS-1828 / A0, SRS-1851 / A1
 
 ## Context
 CATS (`nr-epd-digital-services/cats-frontend`, Vite 6) and SITE (`nr-site-registry/frontend`, CRA 5) each own a copy of the navigation code (`SideBar`, `MobileNavMenu`, `SideNav.ts`). The unified header has to be one implementation that both apps consume. Neither app repo is a natural owner of shared code.
@@ -34,7 +34,7 @@ CATS (`nr-epd-digital-services/cats-frontend`, Vite 6) and SITE (`nr-site-regist
 - **Installing needs a token, even for a public package** (GitHub Packages' npm registry has no anonymous installs):
   - developers: a personal access token (classic) with `read:packages`, exported as `NODE_AUTH_TOKEN`;
   - GitHub Actions in CATS and SITE: the workflow's `GITHUB_TOKEN` with `permissions: packages: read`; if that is refused, grant the repo read access in the package's settings ("Manage Actions access");
-  - OpenShift / Docker builds: the token passed as a build secret, never baked into an image layer or committed.
+  - image builds for OpenShift: a build secret mounted only for the `npm ci` step (see "Token in image builds" below), never baked into an image layer or committed.
 - **The apps' other `@bcgov` packages then come from GitHub too.**
   - `@bcgov/bc-sans`: every version is there; nothing to do.
   - `@bcgov/design-tokens` 3.2.0 is **not** there. Until the apps move to 5.x, pin it to the npmjs tarball, which bypasses the scope routing:
@@ -45,12 +45,49 @@ CATS (`nr-epd-digital-services/cats-frontend`, Vite 6) and SITE (`nr-site-regist
 - Changes to the nav ship as versioned releases. An app picks up a change only when it bumps the dependency, which keeps rollouts independent but means two PRs per nav change.
 - Later packages (for example `@bcgov/srs-platform-theme`, ADR 0005) and the Phase B shell can live in the same repo.
 
+## Package visibility
+- The package is **public**. `publishConfig.access` in `packages/platform-nav/package.json` and `access` in `.changeset/config.json` both say `"public"`.
+- GitHub Packages does not take visibility from npm's `access` setting: a new package starts **private**, whatever the repo's visibility, and only inherits the repo's access permissions (through the `repository` field). So after the first publish (0.1.0), an org owner or package admin sets it once: package settings → Danger Zone → Change visibility → Public.
+- That change is one-way: GitHub does not let a public package become private again. Nothing in the package needs to stay private (see above).
+- Public does not mean anonymous: installs still need a token (above). Public does mean any token with `read:packages` works, so CATS, SITE and later apps need no per-repo grant beyond the "Manage Actions access" fallback for `GITHUB_TOKEN`.
+
+## Token in image builds
+CATS and SITE build their images in GitHub Actions and push them to GHCR, from where OpenShift deploys them; neither uses an OpenShift `BuildConfig`. The build reads GitHub Packages with the workflow's own `GITHUB_TOKEN` (`permissions: packages: read`; the CATS build job already has `packages: write`), so no long-lived token is needed. The token reaches the build as a **BuildKit secret mount**, which exists only while one `RUN` step runs:
+
+- not as a `build-arg` or `ENV`: both are stored in the image metadata and history;
+- not as a copied `.npmrc` holding the token: it would stay in a layer. The committed `.npmrc` holds only the `${NODE_AUTH_TOKEN}` placeholder (above), so copying it is safe.
+
+Dockerfile (build stage):
+
+```dockerfile
+# syntax=docker/dockerfile:1
+COPY package.json package-lock.json .npmrc ./
+RUN --mount=type=secret,id=node_auth_token \
+    NODE_AUTH_TOKEN="$(cat /run/secrets/node_auth_token)" npm ci --silent
+```
+
+Workflow:
+
+- CATS (`.github/workflows/_build.yml`, `docker/build-push-action`): add
+  ```yaml
+  secrets: |
+    node_auth_token=${{ secrets.gh_token }}
+  ```
+- SITE (`bcgov-nr/action-builder-ghcr`): its `secrets` input arrived in 4.1.1, so upgrade from v2.2.0, then add
+  ```yaml
+  secrets: |
+    node_auth_token=${{ secrets.GITHUB_TOKEN }}
+  ```
+  with `permissions: packages: read` on the job.
+
+If a build ever moves into OpenShift (`BuildConfig`, Docker strategy), the same rule holds: mount an OpenShift `Secret` into the build with `dockerStrategy.volumes` (build volumes) and read it in the `RUN` step as above. Do not put the token in `dockerStrategy.env`, `buildArgs` or a source secret copied into the context, because each of those can end up in the image.
+
 ## Open questions
 | Question | Owner | Answer |
 |---|---|---|
 | Does the bcgov org allow publishing to GitHub Packages, or must we use npmjs.com (`@bcgov` scope)? | Platform team / bcgov org admins | GitHub Packages, the bcgov direction (team, 2026-12-23). |
 | `@bcgov/design-tokens` is at 5.1.0; the apps and this package use 3.2.0, which is not on GitHub Packages. When do the apps move to 5.x (ending the tarball pin), and does the navigation follow? | Dev leads / designer | |
-| Which token do the CATS and SITE OpenShift builds use to read GitHub Packages, and where is it stored? | Dev leads (CATS, SITE) / platform team | |
+| Which token do the CATS and SITE OpenShift builds use to read GitHub Packages, and where is it stored? | Dev leads (CATS, SITE) / platform team | Images are built in GitHub Actions: the workflow's `GITHUB_TOKEN`, passed as a BuildKit secret mount; nothing stored ("Token in image builds"). |
 | Is there a shared bcgov read token or bot account for GitHub Packages, or does each team create its own? | Platform team | |
 | Who are the CODEOWNERS for this repo? | PO / dev leads | `@bcgov/epd-team-ada` |
 | Do we want Storybook published (e.g. GitHub Pages) for design review? | PO / designer | |
