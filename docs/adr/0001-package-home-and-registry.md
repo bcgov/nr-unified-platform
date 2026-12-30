@@ -68,19 +68,28 @@ RUN --mount=type=secret,id=node_auth_token \
 
 Workflow:
 
-- CATS (`.github/workflows/_build.yml`, `docker/build-push-action`): add
+- CATS (`.github/workflows/cats-pr-open.yml`, `bcgov-nr/action-builder-ghcr`): its `secrets` input arrived in 4.1.0, so upgrade from v2.2.0, then add
   ```yaml
   secrets: |
-    node_auth_token=${{ secrets.gh_token }}
+    node_auth_token=${{ secrets.GITHUB_TOKEN }}
   ```
-- SITE (`bcgov-nr/action-builder-ghcr`): its `secrets` input arrived in 4.1.1, so upgrade from v2.2.0, then add
+  with `permissions: packages: read` on the job (the `builds` job already has `packages: write`, which covers it). The frontend image that will install this package is built here, for `cats-frontend`; `_build.yml` builds only the backend images.
+- SITE (`bcgov-nr/action-builder-ghcr`): its `secrets` input arrived in 4.1.0, so upgrade from v2.2.0 to 4.1.0 or later, then add
   ```yaml
   secrets: |
     node_auth_token=${{ secrets.GITHUB_TOKEN }}
   ```
   with `permissions: packages: read` on the job.
 
-If a build ever moves into OpenShift (`BuildConfig`, Docker strategy), the same rule holds: mount an OpenShift `Secret` into the build with `dockerStrategy.volumes` (build volumes) and read it in the `RUN` step as above. Do not put the token in `dockerStrategy.env`, `buildArgs` or a source secret copied into the context, because each of those can end up in the image.
+`bcgov-nr/action-builder-ghcr` and `bcgov/action-builder-ghcr` carry the same tags; pin a current 4.x release when the apps upgrade.
+
+If a build ever moves into OpenShift (`BuildConfig`, Docker strategy), mount an OpenShift `Secret` into the build with `dockerStrategy.volumes` (build volumes). Point the volume at a path such as `/run/secrets/node_auth_token`, then read that file in the `npm ci` step:
+
+```dockerfile
+RUN NODE_AUTH_TOKEN="$(cat /run/secrets/node_auth_token)" npm ci --silent
+```
+
+Do not reuse `RUN --mount=type=secret` here: that is a BuildKit mount, and OpenShift `dockerStrategy` builds with Buildah. Do not put the token in `dockerStrategy.env`, `buildArgs` or a source secret copied into the context, because each of those can end up in the image.
 
 ## Open questions
 | Question | Owner | Answer |
