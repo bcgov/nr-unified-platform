@@ -26,11 +26,12 @@ jobs:
       # Publishing goes to GitHub Packages through publishConfig.registry; only the token is
       # needed. npm expands ${NODE_AUTH_TOKEN} when it reads the file.
       - run: echo '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' >> ~/.npmrc
+      # v2 is the action line built for @changesets/cli v3; v1 does not see what v3 published,
+      # so it pushed no git tag and created no GitHub release for 0.1.0.
       - name: Version PR or publish
-        uses: changesets/action@v1
+        uses: changesets/action@v2
         with:
-          version: npm run version-packages
-          publish: npm run release
+          version-script: npm run version-packages
+          publish-script: npm run release
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
