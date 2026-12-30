@@ -18,7 +18,7 @@ The package is published to GitHub Packages ([ADR 0001](../../docs/adr/0001-pack
 //npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
 ```
 
-GitHub Packages needs a token even for public packages: locally, a personal access token (classic) with `read:packages` in `NODE_AUTH_TOKEN`; in GitHub Actions, `GITHUB_TOKEN` with `permissions: packages: read`; in OpenShift builds, a build secret. Then:
+GitHub Packages needs a token even for public packages: locally, a personal access token (classic) with `read:packages` in `NODE_AUTH_TOKEN`; in GitHub Actions, `GITHUB_TOKEN` with `permissions: packages: read`; in image builds for OpenShift, a build secret mounted only for `npm ci` (see [ADR 0001, "Token in image builds"](../../docs/adr/0001-package-home-and-registry.md#token-in-image-builds)). Then:
 
 ```sh
 npm install @bcgov/srs-platform-nav
