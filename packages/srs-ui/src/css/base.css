@@ -9,6 +9,12 @@
  *   inside a .srs-ui region keeps its own look and an app can override anything with one class.
  * No cascade layers (@layer): unlayered app and Bootstrap CSS would beat them whatever the
  * specificity (ADR 0005, Tailwind findings).
+ *
+ * BC Design System components: every selector ends its subject with
+ *   :where(:not([class*='bcds-'], [class*='bcds-'] *))
+ * so nothing here reaches a BC DS component (root class bcds-*) or the React Aria elements
+ * inside it. BC DS can be used inside a .srs-ui region and keeps its own look. The guard is
+ * inside :where(), so it adds no specificity (ADR 0006, "Combining with BC DS").
  */
 
 :where(.srs-ui) {
@@ -20,68 +26,68 @@
   -webkit-font-smoothing: antialiased;
 }
 
-:where(.srs-ui) *,
-:where(.srs-ui) *::before,
-:where(.srs-ui) *::after {
+:where(.srs-ui) *:where(:not([class*='bcds-'], [class*='bcds-'] *)),
+:where(.srs-ui) *:where(:not([class*='bcds-'], [class*='bcds-'] *))::before,
+:where(.srs-ui) *:where(:not([class*='bcds-'], [class*='bcds-'] *))::after {
   box-sizing: border-box;
 }
 
-:where(.srs-ui) :focus-visible {
+:where(.srs-ui) :focus-visible:where(:not([class*='bcds-'], [class*='bcds-'] *)) {
   outline: var(--layout-border-width-medium, 2px) solid var(--ring);
   outline-offset: 2px;
 }
 
 /* Headings use the BC typography shorthands (weight size/line-height family). */
-:where(.srs-ui) h1 {
+:where(.srs-ui) h1:where(:not([class*='bcds-'], [class*='bcds-'] *)) {
   font: var(--typography-bold-h1, 700 2.25rem/3.375rem 'BC Sans');
   font-family: var(--font-sans);
   margin: 0 0 var(--layout-margin-medium, 1rem);
 }
 
-:where(.srs-ui) h2 {
+:where(.srs-ui) h2:where(:not([class*='bcds-'], [class*='bcds-'] *)) {
   font: var(--typography-bold-h2, 700 2rem/3rem 'BC Sans');
   font-family: var(--font-sans);
   margin: 0 0 var(--layout-margin-medium, 1rem);
 }
 
-:where(.srs-ui) h3 {
+:where(.srs-ui) h3:where(:not([class*='bcds-'], [class*='bcds-'] *)) {
   font: var(--typography-bold-h3, 700 1.75rem/3rem 'BC Sans');
   font-family: var(--font-sans);
   margin: 0 0 var(--layout-margin-small, 0.5rem);
 }
 
-:where(.srs-ui) h4 {
+:where(.srs-ui) h4:where(:not([class*='bcds-'], [class*='bcds-'] *)) {
   font: var(--typography-bold-h4, 700 1.5rem/2.25rem 'BC Sans');
   font-family: var(--font-sans);
   margin: 0 0 var(--layout-margin-small, 0.5rem);
 }
 
-:where(.srs-ui) h5 {
+:where(.srs-ui) h5:where(:not([class*='bcds-'], [class*='bcds-'] *)) {
   font: var(--typography-bold-h5, 700 1.25rem/2.125rem 'BC Sans');
   font-family: var(--font-sans);
   margin: 0 0 var(--layout-margin-small, 0.5rem);
 }
 
-:where(.srs-ui) h6 {
+:where(.srs-ui) h6:where(:not([class*='bcds-'], [class*='bcds-'] *)) {
   font: var(--typography-bold-h6, 700 1.125rem/1.913rem 'BC Sans');
   font-family: var(--font-sans);
   margin: 0 0 var(--layout-margin-small, 0.5rem);
 }
 
-:where(.srs-ui) p {
+:where(.srs-ui) p:where(:not([class*='bcds-'], [class*='bcds-'] *)) {
   margin: 0 0 var(--layout-margin-medium, 1rem);
 }
 
-:where(.srs-ui) small {
+:where(.srs-ui) small:where(:not([class*='bcds-'], [class*='bcds-'] *)) {
   font-size: var(--typography-font-size-small-body, 0.875rem);
 }
 
-:where(.srs-ui) a {
+:where(.srs-ui) a:where(:not([class*='bcds-'], [class*='bcds-'] *)) {
   color: var(--link);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
-:where(.srs-ui) a:hover {
+:where(.srs-ui) a:hover:where(:not([class*='bcds-'], [class*='bcds-'] *)) {
   text-decoration-thickness: 2px;
 }

@@ -5,6 +5,7 @@ import tokensCss from '@bcgov/design-tokens/css/variables.css?inline';
 import bootstrapCss from 'bootstrap/dist/css/bootstrap.min.css?inline';
 import srsUiCss from '../src/css/index.css?inline';
 import '../src/index';
+import './react-demo';
 
 const sheets = {
   bootstrap: style('bootstrap', bootstrapCss),

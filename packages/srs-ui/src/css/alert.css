@@ -8,7 +8,10 @@
  * Use role="status" for everything else. Variants: info (default), success, warning, danger.
  */
 
-:where(.srs-ui) :where([role='alert'], [role='status'])[data-variant] {
+:where(.srs-ui)
+  :where([role='alert'], [role='status'])[data-variant]:where(
+    :not([class*='bcds-'], [class*='bcds-'] *)
+  ) {
   --_accent: var(--info);
   --_surface: var(--info-surface);
 
@@ -24,21 +27,32 @@
   color: var(--foreground);
 }
 
-:where(.srs-ui) :where([role='alert'], [role='status'])[data-variant='success'] {
+:where(.srs-ui)
+  :where([role='alert'], [role='status'])[data-variant='success']:where(
+    :not([class*='bcds-'], [class*='bcds-'] *)
+  ) {
   --_accent: var(--success);
   --_surface: var(--success-surface);
 }
 
-:where(.srs-ui) :where([role='alert'], [role='status'])[data-variant='warning'] {
+:where(.srs-ui)
+  :where([role='alert'], [role='status'])[data-variant='warning']:where(
+    :not([class*='bcds-'], [class*='bcds-'] *)
+  ) {
   --_accent: var(--warning);
   --_surface: var(--warning-surface);
 }
 
-:where(.srs-ui) :where([role='alert'], [role='status'])[data-variant='danger'] {
+:where(.srs-ui)
+  :where([role='alert'], [role='status'])[data-variant='danger']:where(
+    :not([class*='bcds-'], [class*='bcds-'] *)
+  ) {
   --_accent: var(--danger);
   --_surface: var(--danger-surface);
 }
 
-:where(.srs-ui) :where([role='alert'], [role='status'])[data-variant] > :last-child {
+:where(.srs-ui)
+  :where([role='alert'], [role='status'])[data-variant]
+  > :last-child:where(:not([class*='bcds-'], [class*='bcds-'] *)) {
   margin-bottom: 0;
 }

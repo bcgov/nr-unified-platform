@@ -3,11 +3,11 @@
  * the ARIA attributes, the keyboard and the panel visibility. See tabs.ts for the markup.
  */
 
-:where(.srs-ui) srs-tabs {
+:where(.srs-ui) srs-tabs:where(:not([class*='bcds-'], [class*='bcds-'] *)) {
   display: block;
 }
 
-:where(.srs-ui) [role='tablist'] {
+:where(.srs-ui) [role='tablist']:where(:not([class*='bcds-'], [class*='bcds-'] *)) {
   display: flex;
   flex-wrap: wrap;
   gap: 0;
@@ -15,7 +15,7 @@
   border-bottom: var(--layout-border-width-small, 1px) solid var(--border);
 }
 
-:where(.srs-ui) [role='tab'] {
+:where(.srs-ui) [role='tab']:where(:not([class*='bcds-'], [class*='bcds-'] *)) {
   position: relative;
   min-height: 2.5rem;
   margin: 0;
@@ -29,17 +29,28 @@
   cursor: pointer;
 }
 
-:where(.srs-ui) [role='tab']:hover {
+:where(.srs-ui) [role='tab']:hover:where(:not([class*='bcds-'], [class*='bcds-'] *)) {
   background: var(--accent);
   color: var(--foreground);
 }
 
-:where(.srs-ui) [role='tab'][aria-selected='true'] {
+/* (0,2,0): beats the generic button :disabled rule (0,1,1) and, coming later, the hover above. */
+:where(.srs-ui) [role='tab']:disabled:where(:not([class*='bcds-'], [class*='bcds-'] *)),
+:where(.srs-ui)
+  [role='tab'][aria-disabled='true']:where(:not([class*='bcds-'], [class*='bcds-'] *)) {
+  background: transparent;
+  color: var(--disabled-foreground);
+  cursor: not-allowed;
+}
+
+:where(.srs-ui)
+  [role='tab'][aria-selected='true']:where(:not([class*='bcds-'], [class*='bcds-'] *)) {
   color: var(--foreground);
   font-weight: var(--typography-font-weights-bold, 700);
 }
 
-:where(.srs-ui) [role='tab'][aria-selected='true']::after {
+:where(.srs-ui)
+  [role='tab'][aria-selected='true']:where(:not([class*='bcds-'], [class*='bcds-'] *))::after {
   content: '';
   position: absolute;
   inset: auto 0 calc(-1 * var(--layout-border-width-small, 1px)) 0;
@@ -47,15 +58,18 @@
   background: var(--primary);
 }
 
-:where(.srs-ui) [role='tab']:focus-visible {
+:where(.srs-ui) [role='tab']:focus-visible:where(:not([class*='bcds-'], [class*='bcds-'] *)) {
   outline-offset: -2px;
 }
 
 /* Before the element is defined (script not loaded yet), show the first panel only. */
-:where(.srs-ui) srs-tabs:not(:defined) > [role='tabpanel'] ~ [role='tabpanel'] {
+:where(.srs-ui)
+  srs-tabs:not(:defined)
+  > [role='tabpanel']
+  ~ [role='tabpanel']:where(:not([class*='bcds-'], [class*='bcds-'] *)) {
   display: none;
 }
 
-:where(.srs-ui) [role='tabpanel'][hidden] {
+:where(.srs-ui) [role='tabpanel'][hidden]:where(:not([class*='bcds-'], [class*='bcds-'] *)) {
   display: none;
 }

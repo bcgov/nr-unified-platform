@@ -2,7 +2,7 @@
   "name": "@bcgov/srs-ui",
   "version": "0.0.0",
   "private": true,
-  "description": "Proof of concept: semantic-HTML UI components for the SRS applications, themed from the BC design tokens (ADR 0006).",
+  "description": "Proof of concept: semantic-HTML UI components for the SRS applications, themed from the BC design tokens, with Radix-style React components (ADR 0006).",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -24,6 +24,11 @@
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
     },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js",
+      "require": "./dist/react.cjs"
+    },
     "./css": "./dist/css/index.css",
     "./css/*": "./dist/css/*",
     "./jsx": {
@@ -43,15 +48,20 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "peerDependencies": {
-    "@bcgov/design-tokens": "^3.2.0 || ^5.0.0"
+    "@bcgov/design-tokens": "^3.2.0 || ^5.0.0",
+    "react": "^18.2.0 || ^19.0.0"
   },
   "peerDependenciesMeta": {
     "@bcgov/design-tokens": {
+      "optional": true
+    },
+    "react": {
       "optional": true
     }
   },
   "devDependencies": {
     "@bcgov/bc-sans": "2.1.2",
+    "@bcgov/design-system-react-components": "0.9.1",
     "@bcgov/design-tokens": "3.2.0",
     "@eslint/js": "^10.0.1",
     "@testing-library/dom": "^10.4.2",
@@ -61,6 +71,7 @@
     "@types/node": "^22.20.8",
     "@types/react": "^18.3.33",
     "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^6.4.0",
     "axe-core": "^4.14.1",
     "bootstrap": "^5.3.9",
     "eslint": "^10.17.0",

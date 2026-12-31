@@ -21,14 +21,27 @@ describe.skipIf(!built)('dist', () => {
     expect(readFileSync(resolve(dist, 'index.d.ts'), 'utf8')).toMatch(/class SrsTabs/);
   });
 
-  it.each(['index.js', 'index.cjs'])('%s has no import.meta (CRA 5)', (file) => {
-    expect(readFileSync(resolve(dist, file), 'utf8')).not.toMatch(/import\.meta/);
+  it('ships the React entry with React kept external and no custom-element side effects', () => {
+    const esm = readFileSync(resolve(dist, 'react.js'), 'utf8');
+    const imports = Array.from(esm.matchAll(/from ['"]([^'"]+)['"]/g), (m) => m[1]).sort();
+    expect(imports).toEqual(['react', 'react/jsx-runtime']);
+    expect(esm).not.toMatch(/customElements/);
+    expect(readFileSync(resolve(dist, 'react.d.ts'), 'utf8')).toMatch(/TabsRoot/);
   });
+
+  it.each(['index.js', 'index.cjs', 'react.js', 'react.cjs'])(
+    '%s has no import.meta (CRA 5)',
+    (file) => {
+      expect(readFileSync(resolve(dist, file), 'utf8')).not.toMatch(/import\.meta/);
+    },
+  );
 
   it('the CommonJS build loads and exports the API', () => {
     const require = createRequire(resolve(dist, 'index.cjs'));
     const mod = require('./index.cjs');
     expect(typeof mod.defineSrsUi).toBe('function');
     expect(typeof mod.SrsTabs).toBe('function');
+    const reactMod = require('./react.cjs');
+    expect(Object.keys(reactMod.Tabs)).toEqual(['Root', 'List', 'Trigger', 'Content']);
   });
 });

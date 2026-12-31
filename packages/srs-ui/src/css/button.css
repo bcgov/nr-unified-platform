@@ -17,9 +17,12 @@
  * stay outside :where(), which would drop them to zero and let Reboot win.
  */
 
-:where(.srs-ui) button,
-:where(.srs-ui) input:where([type='button'], [type='submit'], [type='reset']),
-:where(.srs-ui) a[data-variant] {
+:where(.srs-ui) button:where(:not([class*='bcds-'], [class*='bcds-'] *)),
+:where(.srs-ui)
+  input:where([type='button'], [type='submit'], [type='reset']):where(
+    :not([class*='bcds-'], [class*='bcds-'] *)
+  ),
+:where(.srs-ui) a[data-variant]:where(:not([class*='bcds-'], [class*='bcds-'] *)) {
   --_bg: var(--primary);
   --_bg-hover: var(--primary-hover);
   --_bg-pressed: var(--primary-pressed);
@@ -46,7 +49,10 @@
   appearance: none;
 }
 
-:where(.srs-ui) :is(button, input, a)[data-variant='secondary'] {
+:where(.srs-ui)
+  :is(button, input, a)[data-variant='secondary']:where(
+    :not([class*='bcds-'], [class*='bcds-'] *)
+  ) {
   --_bg: var(--secondary);
   --_bg-hover: var(--secondary-hover);
   --_bg-pressed: var(--secondary-pressed);
@@ -54,7 +60,8 @@
   --_border: var(--input);
 }
 
-:where(.srs-ui) :is(button, input, a)[data-variant='tertiary'] {
+:where(.srs-ui)
+  :is(button, input, a)[data-variant='tertiary']:where(:not([class*='bcds-'], [class*='bcds-'] *)) {
   --_bg: var(--tertiary);
   --_bg-hover: var(--tertiary-hover);
   --_bg-pressed: var(--secondary-pressed);
@@ -62,7 +69,8 @@
   --_border: transparent;
 }
 
-:where(.srs-ui) :is(button, input, a)[data-variant='danger'] {
+:where(.srs-ui)
+  :is(button, input, a)[data-variant='danger']:where(:not([class*='bcds-'], [class*='bcds-'] *)) {
   --_bg: var(--destructive);
   --_bg-hover: var(--destructive-hover);
   --_bg-pressed: var(--destructive-hover);
@@ -70,7 +78,8 @@
   --_border: var(--destructive);
 }
 
-:where(.srs-ui) :is(button, input, a)[data-size='small'] {
+:where(.srs-ui)
+  :is(button, input, a)[data-size='small']:where(:not([class*='bcds-'], [class*='bcds-'] *)) {
   min-height: 2rem;
   padding: var(--layout-padding-xsmall, 0.25rem) var(--layout-padding-small, 0.5rem);
   font: var(--typography-regular-small-body, 400 0.875rem/1.313rem 'BC Sans');
@@ -79,18 +88,19 @@
 
 /* Keep a[data-variant] out of :is(): :is() takes its most specific argument, which would lift
    button:hover to (0,2,1) and beat the tab and table header styles. */
-:where(.srs-ui) :is(button, input):hover,
-:where(.srs-ui) a[data-variant]:hover {
+:where(.srs-ui) :is(button, input):hover:where(:not([class*='bcds-'], [class*='bcds-'] *)),
+:where(.srs-ui) a[data-variant]:hover:where(:not([class*='bcds-'], [class*='bcds-'] *)) {
   background: var(--_bg-hover);
 }
 
-:where(.srs-ui) :is(button, input):active,
-:where(.srs-ui) a[data-variant]:active {
+:where(.srs-ui) :is(button, input):active:where(:not([class*='bcds-'], [class*='bcds-'] *)),
+:where(.srs-ui) a[data-variant]:active:where(:not([class*='bcds-'], [class*='bcds-'] *)) {
   background: var(--_bg-pressed);
 }
 
-:where(.srs-ui) :is(button, input):disabled,
-:where(.srs-ui) :is(button, input, a)[aria-disabled='true'] {
+:where(.srs-ui) :is(button, input):disabled:where(:not([class*='bcds-'], [class*='bcds-'] *)),
+:where(.srs-ui)
+  :is(button, input, a)[aria-disabled='true']:where(:not([class*='bcds-'], [class*='bcds-'] *)) {
   background: var(--disabled);
   border-color: var(--disabled);
   color: var(--disabled-foreground);
