@@ -1,0 +1,61 @@
+/*
+ * @bcgov/srs-ui: Tabs. Markup plus the <srs-tabs> custom element (src/js/tabs.ts), which wires
+ * the ARIA attributes, the keyboard and the panel visibility. See tabs.ts for the markup.
+ */
+
+:where(.srs-ui) srs-tabs {
+  display: block;
+}
+
+:where(.srs-ui) [role='tablist'] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  margin: 0 0 var(--layout-margin-medium, 1rem);
+  border-bottom: var(--layout-border-width-small, 1px) solid var(--border);
+}
+
+:where(.srs-ui) [role='tab'] {
+  position: relative;
+  min-height: 2.5rem;
+  margin: 0;
+  padding: var(--layout-padding-small, 0.5rem) var(--layout-padding-medium, 1rem);
+  border: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: transparent;
+  color: var(--muted-foreground);
+  font: var(--typography-regular-body, 400 1rem/1.688rem 'BC Sans');
+  font-family: var(--font-sans);
+  cursor: pointer;
+}
+
+:where(.srs-ui) [role='tab']:hover {
+  background: var(--accent);
+  color: var(--foreground);
+}
+
+:where(.srs-ui) [role='tab'][aria-selected='true'] {
+  color: var(--foreground);
+  font-weight: var(--typography-font-weights-bold, 700);
+}
+
+:where(.srs-ui) [role='tab'][aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 calc(-1 * var(--layout-border-width-small, 1px)) 0;
+  height: var(--layout-border-width-large, 4px);
+  background: var(--primary);
+}
+
+:where(.srs-ui) [role='tab']:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Before the element is defined (script not loaded yet), show the first panel only. */
+:where(.srs-ui) srs-tabs:not(:defined) > [role='tabpanel'] ~ [role='tabpanel'] {
+  display: none;
+}
+
+:where(.srs-ui) [role='tabpanel'][hidden] {
+  display: none;
+}

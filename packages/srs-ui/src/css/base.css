@@ -1,0 +1,87 @@
+/*
+ * @bcgov/srs-ui: scope root and typography.
+ *
+ * Every selector in this package starts with :where(.srs-ui), which has zero specificity.
+ * So `:where(.srs-ui) button` weighs the same as a bare `button` (0,0,1):
+ * - it beats Bootstrap Reboot only by coming later, so load this CSS after Bootstrap
+ *   (the ADR 0005 load order);
+ * - any class in the app (Bootstrap's .btn, a CSS Module) still beats it, so legacy markup
+ *   inside a .srs-ui region keeps its own look and an app can override anything with one class.
+ * No cascade layers (@layer): unlayered app and Bootstrap CSS would beat them whatever the
+ * specificity (ADR 0005, Tailwind findings).
+ */
+
+:where(.srs-ui) {
+  color: var(--foreground);
+  background: var(--background);
+  font-family: var(--font-sans);
+  font-size: var(--typography-font-size-body, 1rem);
+  line-height: 1.688;
+  -webkit-font-smoothing: antialiased;
+}
+
+:where(.srs-ui) *,
+:where(.srs-ui) *::before,
+:where(.srs-ui) *::after {
+  box-sizing: border-box;
+}
+
+:where(.srs-ui) :focus-visible {
+  outline: var(--layout-border-width-medium, 2px) solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Headings use the BC typography shorthands (weight size/line-height family). */
+:where(.srs-ui) h1 {
+  font: var(--typography-bold-h1, 700 2.25rem/3.375rem 'BC Sans');
+  font-family: var(--font-sans);
+  margin: 0 0 var(--layout-margin-medium, 1rem);
+}
+
+:where(.srs-ui) h2 {
+  font: var(--typography-bold-h2, 700 2rem/3rem 'BC Sans');
+  font-family: var(--font-sans);
+  margin: 0 0 var(--layout-margin-medium, 1rem);
+}
+
+:where(.srs-ui) h3 {
+  font: var(--typography-bold-h3, 700 1.75rem/3rem 'BC Sans');
+  font-family: var(--font-sans);
+  margin: 0 0 var(--layout-margin-small, 0.5rem);
+}
+
+:where(.srs-ui) h4 {
+  font: var(--typography-bold-h4, 700 1.5rem/2.25rem 'BC Sans');
+  font-family: var(--font-sans);
+  margin: 0 0 var(--layout-margin-small, 0.5rem);
+}
+
+:where(.srs-ui) h5 {
+  font: var(--typography-bold-h5, 700 1.25rem/2.125rem 'BC Sans');
+  font-family: var(--font-sans);
+  margin: 0 0 var(--layout-margin-small, 0.5rem);
+}
+
+:where(.srs-ui) h6 {
+  font: var(--typography-bold-h6, 700 1.125rem/1.913rem 'BC Sans');
+  font-family: var(--font-sans);
+  margin: 0 0 var(--layout-margin-small, 0.5rem);
+}
+
+:where(.srs-ui) p {
+  margin: 0 0 var(--layout-margin-medium, 1rem);
+}
+
+:where(.srs-ui) small {
+  font-size: var(--typography-font-size-small-body, 0.875rem);
+}
+
+:where(.srs-ui) a {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+:where(.srs-ui) a:hover {
+  text-decoration-thickness: 2px;
+}

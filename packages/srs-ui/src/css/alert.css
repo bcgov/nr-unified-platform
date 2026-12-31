@@ -1,0 +1,44 @@
+/*
+ * @bcgov/srs-ui: Alert (inline, in the page flow).
+ *
+ *   <div role="status" data-variant="info">Your changes are saved as a draft.</div>
+ *   <div role="alert" data-variant="danger"><strong>Could not save.</strong> Try again.</div>
+ *
+ * role="alert" interrupts screen readers: use it only for errors the user must act on now.
+ * Use role="status" for everything else. Variants: info (default), success, warning, danger.
+ */
+
+:where(.srs-ui) :where([role='alert'], [role='status'])[data-variant] {
+  --_accent: var(--info);
+  --_surface: var(--info-surface);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-padding-xsmall, 0.25rem);
+  margin: 0 0 var(--layout-margin-medium, 1rem);
+  padding: var(--layout-padding-medium, 1rem);
+  border: var(--layout-border-width-small, 1px) solid var(--_accent);
+  border-left-width: var(--layout-border-width-large, 4px);
+  border-radius: var(--radius);
+  background: var(--_surface);
+  color: var(--foreground);
+}
+
+:where(.srs-ui) :where([role='alert'], [role='status'])[data-variant='success'] {
+  --_accent: var(--success);
+  --_surface: var(--success-surface);
+}
+
+:where(.srs-ui) :where([role='alert'], [role='status'])[data-variant='warning'] {
+  --_accent: var(--warning);
+  --_surface: var(--warning-surface);
+}
+
+:where(.srs-ui) :where([role='alert'], [role='status'])[data-variant='danger'] {
+  --_accent: var(--danger);
+  --_surface: var(--danger-surface);
+}
+
+:where(.srs-ui) :where([role='alert'], [role='status'])[data-variant] > :last-child {
+  margin-bottom: 0;
+}

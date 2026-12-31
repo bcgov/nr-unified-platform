@@ -13,6 +13,7 @@ Short records of the decisions behind SRS-1828 (unified navigation for CATS and 
 | [0003](0003-keycloak-and-app-access.md) | Keycloak realm, roles and app access | Proposed |
 | [0004](0004-nav-design.md) | Navigation design | Proposed |
 | [0005](0005-styling-strategy.md) | Styling strategy and the platform theme package | Proposed |
+| [0006](0006-srs-ui-components.md) | Shared UI components and theming for EPP/SRS | Proposed |
 
 ## Template
 

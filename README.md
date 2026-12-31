@@ -5,6 +5,7 @@ Shared platform code for the Site Remediation Services (SRS) applications **CATS
 | Path | What |
 |---|---|
 | [packages/platform-nav](packages/platform-nav) | `@bcgov/srs-platform-nav`: the unified platform header and nav config |
+| [packages/srs-ui](packages/srs-ui) | `@bcgov/srs-ui` (proof of concept, unpublished): semantic-HTML components themed from the BC tokens ([ADR 0006](docs/adr/0006-srs-ui-components.md)) |
 | [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) | Phase A (shared nav package) and Phase B (shell + Module Federation, one domain) |
 | [docs/ARCHITECTURE_OPTIONS.md](docs/ARCHITECTURE_OPTIONS.md) | Options considered |
 | [docs/PHASE_A_ARCHITECTURE.md](docs/PHASE_A_ARCHITECTURE.md) | Phase A architecture: shared nav package, feature flags, SSO across the current hosts (Mermaid diagrams) |

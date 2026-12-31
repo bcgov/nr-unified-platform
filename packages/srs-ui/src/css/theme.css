@@ -1,0 +1,70 @@
+/*
+ * @bcgov/srs-ui: semantic theme layer (ADR 0006).
+ *
+ * Maps the BC design tokens onto a small set of role names. The names follow shadcn/ui
+ * (--primary, --primary-foreground, --muted, --ring, ...), the same convention oat.ink uses,
+ * so a later Tailwind or shadcn setup (ADR 0006, option 3) can read this file unchanged.
+ *
+ * Rules:
+ * - Every value is a BC token, with the token's value as fallback for apps that don't load
+ *   @bcgov/design-tokens. Nothing here invents a colour.
+ * - The variables are set on .srs-ui, not :root, so they never leak into app CSS that happens
+ *   to use the same names. An app re-themes by overriding them on .srs-ui (or a descendant).
+ */
+
+.srs-ui {
+  /* Page and text */
+  --background: var(--surface-color-background-white, #ffffff);
+  --foreground: var(--typography-color-primary, #2d2d2d);
+  --muted: var(--surface-color-background-light-gray, #faf9f8);
+  --muted-foreground: var(--typography-color-secondary, #474543);
+  --link: var(--typography-color-link, #255a90);
+
+  /* Surfaces */
+  --card: var(--surface-color-background-white, #ffffff);
+  --card-foreground: var(--typography-color-primary, #2d2d2d);
+  --popover: var(--surface-color-menus-default, #ffffff);
+  --popover-foreground: var(--typography-color-primary, #2d2d2d);
+  --accent: var(--surface-color-menus-hover, #edebe9);
+  --accent-foreground: var(--typography-color-primary, #2d2d2d);
+
+  /* Actions */
+  --primary: var(--surface-color-primary-button-default, #013366);
+  --primary-hover: var(--surface-color-primary-button-hover, #1e5189);
+  --primary-pressed: var(--surface-color-primary-pressed, #01264c);
+  --primary-foreground: var(--typography-color-primary-invert, #ffffff);
+  --secondary: var(--surface-color-secondary-button-default, #ffffff);
+  --secondary-hover: var(--surface-color-secondary-button-hover, #edebe9);
+  --secondary-pressed: var(--surface-color-secondary-pressed, #e0dedc);
+  --secondary-foreground: var(--typography-color-primary, #2d2d2d);
+  --tertiary: var(--surface-color-tertiary-button-default, rgba(255, 255, 255, 0));
+  --tertiary-hover: var(--surface-color-tertiary-button-hover, #eceae8);
+  --tertiary-foreground: var(--typography-color-link, #255a90);
+  --destructive: var(--surface-color-primary-danger-button-default, #ce3e39);
+  --destructive-hover: var(--surface-color-primary-danger-button-hover, #a2312d);
+  --destructive-foreground: var(--typography-color-primary-invert, #ffffff);
+  --disabled: var(--surface-color-primary-button-disabled, #edebe9);
+  --disabled-foreground: var(--typography-color-disabled, #9f9d9c);
+
+  /* Lines and focus */
+  --border: var(--surface-color-border-default, #d8d8d8);
+  --border-strong: var(--surface-color-border-dark, #353433);
+  --input: var(--surface-color-border-medium, #898785);
+  --ring: var(--surface-color-border-active, #2e5dd7);
+
+  /* Status: the emphasis colour, and the surface behind it */
+  --info: var(--support-border-color-info, #053662);
+  --info-surface: var(--support-surface-color-info, #f7f9fc);
+  --success: var(--support-border-color-success, #42814a);
+  --success-surface: var(--support-surface-color-success, #f6fff8);
+  --warning: var(--support-border-color-warning, #f8bb47);
+  --warning-surface: var(--support-surface-color-warning, #fef1d8);
+  --danger: var(--support-border-color-danger, #ce3e39);
+  --danger-surface: var(--support-surface-color-danger, #f4e1e2);
+
+  /* Shape and type */
+  --radius: var(--layout-border-radius-medium, 4px);
+  --radius-large: var(--layout-border-radius-large, 6px);
+  --font-sans:
+    var(--typography-font-families-bc-sans, 'BC Sans'), 'Noto Sans', Verdana, Arial, sans-serif;
+}

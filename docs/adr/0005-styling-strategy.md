@@ -110,7 +110,7 @@ If the team wants to evaluate Tailwind, do it on one new screen, for example the
 - Both apps carry one more dependency each, and a token bump now goes through the packages' tests.
 - CSS Modules leave existing global CSS in place until each module is converted. Collisions decrease gradually, not at once.
 - The bc-sans 1.x font alias is debt to remove once SITE upgrades.
-- Nothing here removes Bootstrap, rsuite or MUI. Choosing one component library stays phase 2 of SRS-1840.
+- Nothing here removes Bootstrap, rsuite or MUI. Choosing one component library stays phase 2 of SRS-1840; [ADR 0006](0006-srs-ui-components.md) proposes it.
 
 ## Open questions
 | Question | Owner | Answer |
